@@ -1,0 +1,110 @@
+Action events: phases, damage, near misses, pause, zones, spawn safety, corridors and cleanup OK
+✔ tests\automated\actionEvents.test.mjs (247.25ms)
+Action runtime: real main callbacks, score, damage statistics, pause and session cleanup OK
+✔ tests\automated\actionEventsRuntime.test.mjs (903.0019ms)
+Astral impulse Lot 1: exact charge, saturation, readiness, refusal, consumption, reset and session isolation OK
+✔ tests\automated\astralImpulse.test.mjs (132.57ms)
+Combat Lot 2 geometry: charge, gates, fixed origin, 20/30/60/120Hz, tangency, continuous disks/rings and exact lifetime OK
+✔ tests\automated\astralImpulseCombat.test.mjs (106.7568ms)
+Combat Lot 2 runtime: actual main, all modes, score/economy, movement, pause, resize, portal/fade, classic rock, death, replay and quit OK
+✔ tests\automated\astralImpulseCombatRuntime.test.mjs (3726.3936ms)
+Combat Lot 2 owners: active-only neutralization, no same-step damage, +50 uniqueness, dodge exclusion, corruption counters/cooldown and missing images OK
+✔ tests\automated\astralImpulseDangers.test.mjs (163.3365ms)
+Lot 4 presentation/audio: confirmed-only feedback, refused attacks, caps, reduced motion, cancellation, mute/persistence and 36000-frame smoke OK (78.6ms)
+✔ tests\automated\astralImpulsePresentation.test.mjs (177.5465ms)
+Astral impulse Lot 1 runtime: three modes, real absorptions/dodges/contacts/portals, cycles, pause, portrait, quit/death/replay and no persistence OK
+✔ tests\automated\astralImpulseRuntime.test.mjs (3824.977ms)
+Lot 3 UI/input/render: keyboard, touch priority, two fingers, capture cleanup, hint, gauge, real engine ring and disposal OK
+✔ tests\automated\astralImpulseUi.test.mjs (99.9446ms)
+Lot 3 real main: all modes at 30/60/120 Hz, HUD, keyboard, two fingers, pause, orientation/fullscreen, portals, storage and session cleanup OK
+✔ tests\automated\astralImpulseUiRuntime.test.mjs (3402.7913ms)
+Gameplay audio: WAV integrity, unlock, variants, pause, mute, hidden page, bounded voices and failures OK
+✔ tests\automated\gameplayAudio.test.mjs (135.1847ms)
+Léviathan: 576 rendering combinations, native directions, tail joins, aspect ratios and other skins OK
+✔ tests\automated\leviathanRendering.test.mjs (661.8657ms)
+Mobile UI: Options-only sound, persisted preference, mobile/PC orientation, inert background and paused rotation OK
+✔ tests\automated\mobileUi.test.mjs (940.99ms)
+PACK 17 score display: tests OK
+✔ tests\automated\pack17ScoreDisplay.test.mjs (158.8943ms)
+PACK 18 zone progression: tests OK
+✔ tests\automated\pack18ZoneProgression.test.mjs (126.1628ms)
+PACK 19 zone background transition: tests OK
+✔ tests\automated\pack19ZoneBackgroundTransition.test.mjs (163.8773ms)
+PACK 20 stability foundation: tests OK
+✔ tests\automated\pack20Stability.test.mjs (124.4443ms)
+PACK 21 mobile asteroid: tests OK
+✔ tests\automated\pack21MobileAsteroid.test.mjs (123.9377ms)
+PACK 22 asteroid damage: tests OK
+✔ tests\automated\pack22AsteroidDamage.test.mjs (117.8088ms)
+PACK 23 damage through runtime loop: tests OK
+✔ tests\automated\pack23DamageRuntime.test.mjs (119.4781ms)
+PACK 24 irreversible game over: tests OK
+✔ tests\automated\pack24GameOver.test.mjs (583.9548ms)
+PACK 25 dynamic viewport: tests OK
+✔ tests\automated\pack25DynamicViewport.test.mjs (3061.1242ms)
+PACK 26 visible segment cap: tests OK
+✔ tests\automated\pack26VisibleSegments.test.mjs (426.2753ms)
+PACK 27 pure fragment: tests OK
+✔ tests\automated\pack27PureFragment.test.mjs (552.4394ms)
+PACK 28 corruption: tests OK
+✔ tests\automated\pack28Corruption.test.mjs (603.8566ms)
+PACK 29 stability HUD and Game Over: tests OK
+✔ tests\automated\pack29StabilityHud.test.mjs (127.8571ms)
+PACK 30 replay: tests OK
+✔ tests\automated\pack30Replay.test.mjs (936.5417ms)
+PACK 31 main menu: tests OK
+✔ tests\automated\pack31MainMenu.test.mjs (1007.3016ms)
+PACK 32 menu navigation: tests OK
+✔ tests\automated\pack32MenuNavigation.test.mjs (1032.2785ms)
+PACK 33 return menu: tests OK
+✔ tests\automated\pack33ReturnMenu.test.mjs (990.4087ms)
+PACK 34 combo: tests OK
+✔ tests\automated\pack34Combo.test.mjs (1294.1912ms)
+PACK 35 corruption motion: tests OK
+✔ tests\automated\pack35CorruptionMotion.test.mjs (1775.05ms)
+PACK 36 zone portal: tests OK
+✔ tests\automated\pack36ZonePortal.test.mjs (1430.4543ms)
+PACK 37 corruption pocket: tests OK
+✔ tests\automated\pack37CorruptionPocket.test.mjs (1626.6954ms)
+PACK 38 zone two exit: tests OK
+✔ tests\automated\pack38ZoneTwoExit.test.mjs (1334.8282ms)
+PACK 39 zone three: tests OK
+✔ tests\automated\pack39ZoneThree.test.mjs (1421.4297ms)
+PACK 40 zone three intensity: tests OK
+✔ tests\automated\pack40ZoneThreeIntensity.test.mjs (2444.3574ms)
+PACK 41 Nocturne: tests OK
+✔ tests\automated\pack41Nocturne.test.mjs (1611.5711ms)
+PACK 42 Zone four entry: tests OK
+✔ tests\automated\pack42ZoneFourEntry.test.mjs (1552.4699ms)
+PACK 43 Devoreur: tests OK
+✔ tests\automated\pack43Devoreur.test.mjs (1906.0266ms)
+PACK 44 Void survival: tests OK
+✔ tests\automated\pack44VoidSurvival.test.mjs (2609.5048ms)
+PACK 45 infinite journey and timer: tests OK
+✔ tests\automated\pack45InfiniteJourney.test.mjs (1845.9758ms)
+PACK 46 forms and statistics: tests OK
+✔ tests\automated\pack46Statistics.test.mjs (1522.8927ms)
+PACK 47 weekly challenges: tests OK
+✔ tests\automated\pack47WeeklyChallenges.test.mjs (1245.7661ms)
+PACK 48 pause and voluntary completion: tests OK
+✔ tests\automated\pack48Pause.test.mjs (1615.2316ms)
+PACK 49 shop and cosmetic skin: tests OK
+✔ tests\automated\pack49Shop.test.mjs (1016.5742ms)
+PACK 50 paid skin transactions and migration: tests OK
+✔ tests\automated\pack50PaidSkin.test.mjs (139.3468ms)
+PACK 51 Story, modes, persistence and unique rewards: tests OK
+✔ tests\automated\pack51Story.test.mjs (1146.7403ms)
+PACK 53 Survie: physics, runtime, cycles, pause, migration and rewards OK
+✔ tests\automated\pack53Survival.test.mjs (42416.364ms)
+Combat V2 Lot 1: pure parasite FSM, exact timers/trajectories, lock bounds, contact contract, lifecycle, spawn refusal, 30/60/120Hz, irregular/clamped steps and no persistence OK
+✔ tests\automated\voidParasite.test.mjs (146.4827ms)
+Combat V2 Lot 2: moving disks 17+12, charge-only damage, recovery/protection, chronological pulse priority, unique +75 and historical +50, presentation, 30/60/120Hz and irregular 50ms vs 4000Hz reference, lifecycle and isolated storage OK
+✔ tests\automated\voidParasiteCombat.test.mjs (252.6374ms)
+ℹ tests 51
+ℹ suites 0
+ℹ pass 51
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 45260.3137

@@ -54,7 +54,6 @@ export function createVoidParasite({ config: overrides = {}, requestSpawn = () =
     if (reason === "pause") {
       if (paused || stopped) return snapshot();
       paused = true;
-      if (phase === "preparing" || phase === "charging") recover(reason, activeTime);
       return snapshot();
     }
     const interrupted = phase === "preparing" || phase === "charging";
@@ -115,13 +114,13 @@ export function createVoidParasite({ config: overrides = {}, requestSpawn = () =
         headFrom: copy(headAt(cursor)), headTo: copy(endHead), duration,
         activeFrom: cursor / dt, activeTo: (cursor + duration) / dt, protected: protection > 0 });
       const validFraction = value => Number.isFinite(value) && value >= 0 && value <= 1;
-      const contact = phase === "charging" ? detectContact(portion) : null;
+      const vulnerable = ["observing", "preparing", "charging", "recovering"].includes(phase);
+      const neutralization = vulnerable && duration > 0 ? detectNeutralization(portion) : null;
       if (revision !== version) return snapshot();
-      const neutralization = living.has(phase) && duration > 0 ? detectNeutralization(portion) : null;
-      if (revision !== version) return snapshot();
-      const hit = !contactConsumed && validFraction(contact?.fraction) ? contact.fraction : null;
       const neutral = validFraction(neutralization?.fraction) ? neutralization.fraction : null;
-      if (neutral !== null && (hit === null || neutral <= hit + EPS)) {
+      // A confirmed offensive intersection wins this portion, including a later
+      // intersection than the potential head contact in the same simulation step.
+      if (neutral !== null) {
         const used = duration * neutral;
         position = { x: from.x + (to.x - from.x) * neutral, y: from.y + (to.y - from.y) * neutral };
         cursor += used;
@@ -137,6 +136,9 @@ export function createVoidParasite({ config: overrides = {}, requestSpawn = () =
         break;
       }
       if (phase === "charging") {
+        const contact = detectContact(portion);
+        if (revision !== version) return snapshot();
+        const hit = !contactConsumed && validFraction(contact?.fraction) ? contact.fraction : null;
         if (hit !== null) {
           const used = duration * hit;
           position = { x: from.x + (to.x - from.x) * hit, y: from.y + (to.y - from.y) * hit };
@@ -198,6 +200,9 @@ export function createVoidParasite({ config: overrides = {}, requestSpawn = () =
     return snapshot();
   }
   return Object.freeze({ update, snapshot, interrupt, destroy,
-    noteDamage() { if (!stopped && living.has(phase)) protection = config.protectionDuration; },
+    noteDamage(elapsedSince = 0) {
+      if (!stopped && living.has(phase) && Number.isFinite(elapsedSince) && elapsedSince >= 0)
+        protection = Math.max(0, config.protectionDuration - elapsedSince);
+    },
     drainEvents() { const pending = Object.freeze(events); events = []; return pending; } });
 }

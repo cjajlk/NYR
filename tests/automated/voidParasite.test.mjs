@@ -87,9 +87,10 @@ for (const reason of ["zone-change","portal","resize","recenter","game-over","se
 }
 {
  const p=charging();p.update(.05,nearby);const position=p.snapshot().position;
- p.update(20,{...nearby,active:false});assert.equal(p.snapshot().phase,"recovering");close(p.snapshot().remaining,1.5);
+ const beforePause=p.snapshot();p.update(20,{...nearby,active:false});assert.equal(p.snapshot().phase,"charging");
+ assert.deepEqual({...p.snapshot(),paused:false},beforePause);
  const paused=p.snapshot();advance(p,20,{...nearby,active:false});assert.deepEqual(p.snapshot(),paused);assert.deepEqual(p.snapshot().position,position);
- p.update(10,nearby);close(p.snapshot().elapsed,.05);assert.equal(p.snapshot().paused,false,"clamped resume never catches up wall time");
+ p.update(10,nearby);close(p.snapshot().elapsed,beforePause.elapsed+.05);assert.equal(p.snapshot().paused,false,"clamped resume never catches up wall time");
 }
 for(const phase of ["waiting","appearing","observing","preparing","charging","recovering","destroyed"]){
  const p=fixture();
@@ -133,8 +134,8 @@ for(const hz of [30,60,120]){
 }
 {
  const p=observed();advance(p,.3,nearby);p.interrupt("pause");
- assert.equal(p.snapshot().phase,"recovering");assert.equal(p.snapshot().paused,true);
- assert.deepEqual(types(p),["chargeInterrupted"]);const before=p.snapshot();p.update(100,{...frame,active:false});assert.deepEqual(p.snapshot(),before);
+ assert.equal(p.snapshot().phase,"preparing");assert.equal(p.snapshot().paused,true);
+ assert.deepEqual(types(p),[]);const before=p.snapshot();p.update(100,{...frame,active:false});assert.deepEqual(p.snapshot(),before);
 }
 {
  let p;

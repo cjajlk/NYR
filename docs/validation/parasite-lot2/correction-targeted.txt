@@ -1,0 +1,30 @@
+Astral impulse Lot 1: exact charge, saturation, readiness, refusal, consumption, reset and session isolation OK
+✔ tests\automated\astralImpulse.test.mjs (96.7145ms)
+Combat Lot 2 geometry: charge, gates, fixed origin, 20/30/60/120Hz, tangency, continuous disks/rings and exact lifetime OK
+✔ tests\automated\astralImpulseCombat.test.mjs (68.125ms)
+Combat Lot 2 runtime: actual main, all modes, score/economy, movement, pause, resize, portal/fade, classic rock, death, replay and quit OK
+✔ tests\automated\astralImpulseCombatRuntime.test.mjs (1643.6181ms)
+Combat Lot 2 owners: active-only neutralization, no same-step damage, +50 uniqueness, dodge exclusion, corruption counters/cooldown and missing images OK
+✔ tests\automated\astralImpulseDangers.test.mjs (133.1516ms)
+Lot 4 presentation/audio: confirmed-only feedback, refused attacks, caps, reduced motion, cancellation, mute/persistence and 36000-frame smoke OK (51.4ms)
+✔ tests\automated\astralImpulsePresentation.test.mjs (135.8497ms)
+Astral impulse Lot 1 runtime: three modes, real absorptions/dodges/contacts/portals, cycles, pause, portrait, quit/death/replay and no persistence OK
+✔ tests\automated\astralImpulseRuntime.test.mjs (1655.8689ms)
+Lot 3 UI/input/render: keyboard, touch priority, two fingers, capture cleanup, hint, gauge, real engine ring and disposal OK
+✔ tests\automated\astralImpulseUi.test.mjs (64.0579ms)
+Lot 3 real main: all modes at 30/60/120 Hz, HUD, keyboard, two fingers, pause, orientation/fullscreen, portals, storage and session cleanup OK
+✔ tests\automated\astralImpulseUiRuntime.test.mjs (1426.7034ms)
+PACK 20 stability foundation: tests OK
+✔ tests\automated\pack20Stability.test.mjs (77.4854ms)
+Combat V2 Lot 1: pure parasite FSM, exact timers/trajectories, lock bounds, contact contract, lifecycle, spawn refusal, 30/60/120Hz, irregular/clamped steps and no persistence OK
+✔ tests\automated\voidParasite.test.mjs (93.6863ms)
+Combat V2 Lot 2: moving disks 17+12, charge-only damage, recovery/protection, chronological pulse priority, unique +75 and historical +50, presentation, 30/60/120Hz and irregular 50ms vs 4000Hz reference, lifecycle and isolated storage OK
+✔ tests\automated\voidParasiteCombat.test.mjs (142.2997ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1692.1341

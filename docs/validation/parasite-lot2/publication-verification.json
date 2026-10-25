@@ -1,0 +1,66 @@
+{
+  "sha": "ab60565ac8f52479115ea8f6faab1f1387e90dbd",
+  "publicFilesVerified": 70,
+  "checks": [
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "mode": "HISTOIRE",
+      "errors": [],
+      "bad": [],
+      "parasites": []
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "mode": "VOYAGE INFINI",
+      "errors": [],
+      "bad": [],
+      "parasites": []
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "mode": "SURVIE",
+      "errors": [],
+      "bad": [],
+      "parasites": []
+    },
+    {
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "mode": "HISTOIRE",
+      "errors": [],
+      "bad": [],
+      "parasites": []
+    },
+    {
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "mode": "VOYAGE INFINI",
+      "errors": [],
+      "bad": [],
+      "parasites": []
+    },
+    {
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "mode": "SURVIE",
+      "errors": [],
+      "bad": [],
+      "parasites": []
+    }
+  ]
+}

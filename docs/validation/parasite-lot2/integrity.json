@@ -1,0 +1,13 @@
+{
+  "changed": [
+    "src/gameplay/astralImpulseCombat.js",
+    "src/gameplay/impulsePresentation.js",
+    "src/gameplay/nyrScore.js",
+    "src/gameplay/nyrStability.js",
+    "src/gameplay/voidParasite.js"
+  ],
+  "normalGraph": 60,
+  "parasiteReachable": false,
+  "mainUnchanged": true,
+  "unchanged": 279
+}

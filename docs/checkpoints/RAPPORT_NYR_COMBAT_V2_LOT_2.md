@@ -1,4 +1,6 @@
 # NYR — COMBAT V2 — LOT 2
+
+> Mise à jour du 19 octobre 2026 : voir la section 7 en fin de document. Les sections 1 à 6 ci-dessous conservent le compte rendu historique du 18 octobre et ne décrivent pas l'état courant. La reprise depuis ab60565 a été explicitement autorisée par CJ.
 ## Collisions, Impulsion astrale et récompense +75
 
 Date : 18 octobre 2026.
@@ -119,3 +121,61 @@ Git : main, HEAD9d91bda94718d48bbd243b425b56b1af08be5dea inchangé. Fetch effect
 - L'intégrité d'une nouvelle version publique n'a pas été vérifiée puisqu'aucune nouvelle livraison n'a été poussée.
 
 Une nouvelle autorisation de reprise est nécessaire pour corriger le raccord Stabilité et terminer la validation. Aucun Lot3 ni prototype supplémentaire commencé. Travail arrêté après ce rapport.
+
+## 7. Adaptation autorisée du 19 octobre 2026
+
+### Base et périmètre
+
+Base effective : main, HEAD `ab60565ac8f52479115ea8f6faab1f1387e90dbd`, qui contient déjà les Lots 1 et 2 et la correction du contrat Stabilité. La divergence avec les prérequis du nouveau cahier a été signalée avant intervention. CJ a autorisé : « Oui, auditer et adapter l'existant ». Aucun reset, merge, rebase, nettoyage, commit ou push.
+
+Avant adaptation, les 51 suites existantes passent. Les empreintes initiales des sources, tests, ressources et justificatifs locaux ont été enregistrées hors dépôt, dans `work/parasite-lot2-adaptation/` de l'espace de travail Codex. Les justificatifs non suivis dans docs/validation/ sont préservés. Le rapport local RAPPORT_NYR_COMBAT_V2_LOT_3.md apparu pendant l'intervention relate l'arrêt d'un autre travail ; il est laissé intact. Aucun code de prototype ni activation du Lot 3 n'est ajouté ici.
+
+### Fichiers de cette adaptation uniquement
+
+| Fichier | Modification |
+|---|---|
+| src/gameplay/voidParasite.js | Pause exacte ; invulnérabilité d'apparition ; neutralisation prioritaire ; protection datée à l'instant du contact |
+| src/gameplay/voidParasiteCombat.js | Validation réelle du placement ; raccord des protections ; dommage différé à la fin du pas ; détection des transitions et arrêt terminal |
+| src/gameplay/voidParasitePlacement.js | Nouveau validateur géométrique et recherche bornée sans placement forcé |
+| tests/automated/voidParasite.test.mjs | Attentes de pause adaptées à la nouvelle règle, autres scénarios conservés |
+| tests/automated/voidParasiteCombat.test.mjs | Nouvelle vulnérabilité, priorité dans un même pas et comparaisons de cadence |
+| tests/automated/voidParasiteSafety.test.mjs | Nouvelle suite placement, pauses, protections, transitions et collisions continues |
+| docs/checkpoints/RAPPORT_NYR_COMBAT_V2_LOT_2.md | Présente mise à jour ; historique conservé |
+
+Les modules partagés Combat V1, Stabilité, score et présentation déjà présents dans ab60565 ne sont pas modifiés par cette adaptation. src/main.js, les sauvegardes, monnaies, CJ universels, skins, transformations, sons et ressources restent inchangés.
+
+### Raccordements opérationnels et règles
+
+L'orchestrateur isolé utilise le solveur continu existant, avec rayon de tête issu de MOBILE_ASTEROID_CONFIG (17 px) et parasite de 12 px. Les portions locales sont replacées dans le temps du pas complet. Un croisement entre deux images reste détecté, y compris en diagonale et en tangence. Seule la charge inflige un contact ; il est consommé une seule fois, même protégé, puis récupération de 1,5 seconde.
+
+Le dommage utilise applyCorruptionContact, opération numérique existante de −20 et son callback before/after, sans ajout à l'API Stabilité ni refonte globale. À zéro, l'orchestrateur s'arrête et appelle onGameOver une seule fois ; le futur hôte contrôlé pourra lui fournir son gestionnaire normal de fin de partie. Il n'est pas branché aux parties normales.
+
+Deux modes exclusifs de protection : avec canTakeDamage fourni par l'hôte, ce garde commun est l'autorité et la protection locale n'est pas cumulée. Sans ce garde, le raccord isolé utilise la protection locale de 0,8 seconde, observe les diminutions de Stabilité externes et expose noteDamage pour une notification explicite. Un contact protégé n'est jamais rejoué plus tard. Le bouclier météo n'est pas utilisé comme minuterie globale : sa mise à jour dépend du système météo et des modes. Aucune modification de ce système.
+
+Les dégâts sont engagés après toutes les portions du pas. Une destruction confirmée dans ce même pas les annule, même si son instant géométrique est postérieur au contact ou appartient à la portion de récupération suivante. Un dégât déjà engagé dans un pas antérieur reste acquis. Le retrait interne précède la confirmation et les +75 fixes, une seule fois. Les dangers historiques restent à +50. Aucun autre gain, soin ou multiplicateur.
+
+Vulnérabilité : apparition invulnérable ; observation, préparation, charge et récupération vulnérables ; attente et destruction sans cible. Énergie 20, rayon 110 px, durée 0,4 s, centre fixe et consommation complète conservés.
+
+PAUSE conserve phase, position, cible, vélocité, protection et minuteries ; l'impulsion et sa présentation sont également figées. Reprise sans rattrapage, pas plafonné à 50 ms. Les files de contacts anciens sont nettoyées. Portail, zone, redimensionnement et recentrage interrompent et nettoient ; Game Over et abandon arrêtent définitivement. Une nouvelle partie nécessite une nouvelle instance.
+
+### Placement réellement utilisable par un futur hôte
+
+Le contexte reçoit width/height, head, bodyTrail (ou head.trail), portals et les instantanés facultatifs de dangers. La trace physique du mouvement est vérifiée sur les points et à l'intérieur des segments, pas sur les dimensions des sprites. Une trace absente ou invalide refuse l'apparition ; une trace explicitement vide représente un banc sans corps matérialisé. Les portails actifs utilisent leurs coordonnées réelles.
+
+Distances minimales : tête 220 px, corps 45 px, portails 96 px ; marge 36 px ; dimension minimale du terrain 260 px. Évitement supplémentaire des astéroïdes, poches actives/annoncées, corruptions, météorites et ondes à partir des instantanés disponibles ; couloirs de pluie annoncés et rayon maximal d'onde exclus de façon conservatrice. Possibilité de rectangles bloqués fournis par l'hôte. Les fragments normaux/purs sont aussi évités.
+
+Recherche déterministe de 35 candidats au maximum, uniquement à l'échéance d'apparition ou de nouvelle tentative. Sans candidat sûr : null, nouvelle tentative dans 2 secondes. Aucun repli forcé. Réapparition après destruction : 12 secondes minimum. Les hooks personnalisés peuvent restreindre la sécurité, sans la contourner. Le corridor de charge vérifie terrain et portails ; il ne bloque pas la visée de Nyr et ne prétend pas éviter tous les dangers pendant la charge.
+
+### Validation et limites
+
+Résultat final de la passe complète : **52 suites exécutées, 52 réussites, aucun échec** (51 suites de base et la nouvelle suite de sécurité). Les tests des trois modes, sauvegardes, CJ, Éclats, skins et Combat V1 passent. Journal hors dépôt : `work/parasite-lot2-adaptation/final-tests.txt` dans l'espace Codex. `git diff --check` réussit ; Git signale seulement la normalisation LF/CRLF du poste.
+
+Les trois suites parasite ciblées passent. Couverture ajoutée : seuils et refus de placement, vraie trace physique à 120 segments, instantané réel de portail, candidats tous bloqués, retry non exécuté chaque image, pause dans toutes les phases et au milieu d'une impulsion, protections exclusives, contact protégé consommé, fin de partie unique, interruptions et absence de replay. Croisements et chronologie testés à 30/60/120 Hz, au pas maximal de 50 ms et à cadence irrégulière ; comparaison géométrique avec une référence à 4000 Hz.
+
+Limite explicite : la priorité absolue « dans le même pas » peut produire un dégât différent lorsque deux événements très proches tombent dans des pas distincts à une autre cadence. Les tests distinguent ce comportement demandé d'une erreur de géométrie ; aucune invariance artificielle de ce cas frontière n'est revendiquée.
+
+Aucun essai sur téléphone physique ni nouveau prototype jouable. Les instantanés doivent être fournis dans un même repère et représenter le corps et les portails de l'hôte. La grille bornée peut reporter une apparition malgré un petit espace sûr non échantillonné ; elle ne force jamais un point dangereux. La validation visuelle et l'intégration à un prototype restent hors Lot 2.
+
+Le parasite reste inaccessible depuis le graphe normal de src/main.js et désactivé en Histoire, Voyage infini et Survie. Aucun bouton public ajouté. Aucun Lot 3 commencé par cette adaptation. Attente de l'autorisation explicite de CJ après livraison.
+
+État final : main, HEAD ab60565 inchangé, index vide. Cinq fichiers suivis modifiés par cette adaptation (deux sources, deux tests, ce rapport), deux nouveaux fichiers (placement et test de sécurité). Les fichiers non suivis préexistants docs/validation/ restent identiques par SHA-256. Tous les autres fichiers suivis contrôlés restent identiques à la base par empreinte, y compris le rapport du Lot 1. Le rapport local du Lot 3 est conservé sans modification. Dossier .git conservé. **Aucun commit, push ou publication.**

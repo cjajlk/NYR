@@ -1,0 +1,13 @@
+[
+  "src/gameplay/astralImpulseCombat.js",
+  "src/gameplay/impulsePresentation.js",
+  "src/gameplay/nyrScore.js",
+  "src/gameplay/voidParasite.js",
+  "src/gameplay/voidParasiteCollisions.js",
+  "src/gameplay/voidParasiteCombat.js",
+  "tests/automated/voidParasite.test.mjs",
+  "tests/automated/voidParasiteCombat.test.mjs",
+  "docs/checkpoints/RAPPORT_NYR_COMBAT_V2_LOT_1.md",
+  "docs/checkpoints/RAPPORT_NYR_COMBAT_V2_LOT_2.md",
+  "docs/checkpoints/RAPPORT_NYR_COMBAT_V2_CORRECTION_PACK20.md"
+]

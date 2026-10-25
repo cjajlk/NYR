@@ -1,0 +1,154 @@
+Action events: phases, damage, near misses, pause, zones, spawn safety, corridors and cleanup OK
+✔ tests\automated\actionEvents.test.mjs (215.7492ms)
+Action runtime: real main callbacks, score, damage statistics, pause and session cleanup OK
+✔ tests\automated\actionEventsRuntime.test.mjs (831.7913ms)
+Astral impulse Lot 1: exact charge, saturation, readiness, refusal, consumption, reset and session isolation OK
+✔ tests\automated\astralImpulse.test.mjs (144.4796ms)
+Combat Lot 2 geometry: charge, gates, fixed origin, 20/30/60/120Hz, tangency, continuous disks/rings and exact lifetime OK
+✔ tests\automated\astralImpulseCombat.test.mjs (110.9417ms)
+Combat Lot 2 runtime: actual main, all modes, score/economy, movement, pause, resize, portal/fade, classic rock, death, replay and quit OK
+✔ tests\automated\astralImpulseCombatRuntime.test.mjs (3669.7838ms)
+Combat Lot 2 owners: active-only neutralization, no same-step damage, +50 uniqueness, dodge exclusion, corruption counters/cooldown and missing images OK
+✔ tests\automated\astralImpulseDangers.test.mjs (170.2977ms)
+Lot 4 presentation/audio: confirmed-only feedback, refused attacks, caps, reduced motion, cancellation, mute/persistence and 36000-frame smoke OK (68.5ms)
+✔ tests\automated\astralImpulsePresentation.test.mjs (196.3593ms)
+Astral impulse Lot 1 runtime: three modes, real absorptions/dodges/contacts/portals, cycles, pause, portrait, quit/death/replay and no persistence OK
+✔ tests\automated\astralImpulseRuntime.test.mjs (3732.3713ms)
+Lot 3 UI/input/render: keyboard, touch priority, two fingers, capture cleanup, hint, gauge, real engine ring and disposal OK
+✔ tests\automated\astralImpulseUi.test.mjs (113.5058ms)
+Lot 3 real main: all modes at 30/60/120 Hz, HUD, keyboard, two fingers, pause, orientation/fullscreen, portals, storage and session cleanup OK
+✔ tests\automated\astralImpulseUiRuntime.test.mjs (3400.3109ms)
+Gameplay audio: WAV integrity, unlock, variants, pause, mute, hidden page, bounded voices and failures OK
+✔ tests\automated\gameplayAudio.test.mjs (118.6052ms)
+Léviathan: 576 rendering combinations, native directions, tail joins, aspect ratios and other skins OK
+✔ tests\automated\leviathanRendering.test.mjs (621.5408ms)
+Mobile UI: Options-only sound, persisted preference, mobile/PC orientation, inert background and paused rotation OK
+✔ tests\automated\mobileUi.test.mjs (912.3834ms)
+PACK 17 score display: tests OK
+✔ tests\automated\pack17ScoreDisplay.test.mjs (124.6513ms)
+PACK 18 zone progression: tests OK
+✔ tests\automated\pack18ZoneProgression.test.mjs (132.8667ms)
+PACK 19 zone background transition: tests OK
+✔ tests\automated\pack19ZoneBackgroundTransition.test.mjs (159.2732ms)
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
+    'snapshot',
+    'applyAsteroidContact',
+    'applyPureFragment',
+    'applyCorruptionContact',
++   'applyParasiteContact'
+  ]
+
+    at file:///E:/cj_project/NYR/tests/automated/pack20Stability.test.mjs:46:12
+    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)
+    at async node:internal/modules/esm/loader:643:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [
+    'snapshot',
+    'applyAsteroidContact',
+    'applyPureFragment',
+    'applyCorruptionContact',
+    'applyParasiteContact'
+  ],
+  expected: [
+    'snapshot',
+    'applyAsteroidContact',
+    'applyPureFragment',
+    'applyCorruptionContact'
+  ],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.19.0
+✖ tests\automated\pack20Stability.test.mjs (104.4985ms)
+PACK 21 mobile asteroid: tests OK
+✔ tests\automated\pack21MobileAsteroid.test.mjs (140.7446ms)
+PACK 22 asteroid damage: tests OK
+✔ tests\automated\pack22AsteroidDamage.test.mjs (108.3417ms)
+PACK 23 damage through runtime loop: tests OK
+✔ tests\automated\pack23DamageRuntime.test.mjs (116.1552ms)
+PACK 24 irreversible game over: tests OK
+✔ tests\automated\pack24GameOver.test.mjs (512.411ms)
+PACK 25 dynamic viewport: tests OK
+✔ tests\automated\pack25DynamicViewport.test.mjs (3064.593ms)
+PACK 26 visible segment cap: tests OK
+✔ tests\automated\pack26VisibleSegments.test.mjs (388.3948ms)
+PACK 27 pure fragment: tests OK
+✔ tests\automated\pack27PureFragment.test.mjs (512.0291ms)
+PACK 28 corruption: tests OK
+✔ tests\automated\pack28Corruption.test.mjs (506.8682ms)
+PACK 29 stability HUD and Game Over: tests OK
+✔ tests\automated\pack29StabilityHud.test.mjs (109.5379ms)
+PACK 30 replay: tests OK
+✔ tests\automated\pack30Replay.test.mjs (919.5399ms)
+PACK 31 main menu: tests OK
+✔ tests\automated\pack31MainMenu.test.mjs (1040.2042ms)
+PACK 32 menu navigation: tests OK
+✔ tests\automated\pack32MenuNavigation.test.mjs (1069.854ms)
+PACK 33 return menu: tests OK
+✔ tests\automated\pack33ReturnMenu.test.mjs (1093.6292ms)
+PACK 34 combo: tests OK
+✔ tests\automated\pack34Combo.test.mjs (1276.2118ms)
+PACK 35 corruption motion: tests OK
+✔ tests\automated\pack35CorruptionMotion.test.mjs (1713.1728ms)
+PACK 36 zone portal: tests OK
+✔ tests\automated\pack36ZonePortal.test.mjs (1479.8792ms)
+PACK 37 corruption pocket: tests OK
+✔ tests\automated\pack37CorruptionPocket.test.mjs (1577.0892ms)
+PACK 38 zone two exit: tests OK
+✔ tests\automated\pack38ZoneTwoExit.test.mjs (1270.2805ms)
+PACK 39 zone three: tests OK
+✔ tests\automated\pack39ZoneThree.test.mjs (1411.6937ms)
+PACK 40 zone three intensity: tests OK
+✔ tests\automated\pack40ZoneThreeIntensity.test.mjs (2485.0157ms)
+PACK 41 Nocturne: tests OK
+✔ tests\automated\pack41Nocturne.test.mjs (1553.6412ms)
+PACK 42 Zone four entry: tests OK
+✔ tests\automated\pack42ZoneFourEntry.test.mjs (1558.6181ms)
+PACK 43 Devoreur: tests OK
+✔ tests\automated\pack43Devoreur.test.mjs (1855.1528ms)
+PACK 44 Void survival: tests OK
+✔ tests\automated\pack44VoidSurvival.test.mjs (2553.8162ms)
+PACK 45 infinite journey and timer: tests OK
+✔ tests\automated\pack45InfiniteJourney.test.mjs (1904.2402ms)
+PACK 46 forms and statistics: tests OK
+✔ tests\automated\pack46Statistics.test.mjs (1643.0869ms)
+PACK 47 weekly challenges: tests OK
+✔ tests\automated\pack47WeeklyChallenges.test.mjs (1248.9629ms)
+PACK 48 pause and voluntary completion: tests OK
+✔ tests\automated\pack48Pause.test.mjs (1582.7517ms)
+PACK 49 shop and cosmetic skin: tests OK
+✔ tests\automated\pack49Shop.test.mjs (1032.7802ms)
+PACK 50 paid skin transactions and migration: tests OK
+✔ tests\automated\pack50PaidSkin.test.mjs (103.9786ms)
+PACK 51 Story, modes, persistence and unique rewards: tests OK
+✔ tests\automated\pack51Story.test.mjs (1203.3741ms)
+PACK 53 Survie: physics, runtime, cycles, pause, migration and rewards OK
+✔ tests\automated\pack53Survival.test.mjs (43001.6106ms)
+Combat V2 Lot 1: pure parasite FSM, exact timers/trajectories, lock bounds, contact contract, lifecycle, spawn refusal, 30/60/120Hz, irregular/clamped steps and no persistence OK
+✔ tests\automated\voidParasite.test.mjs (165.7778ms)
+Combat V2 Lot 2: moving disks 17+12, charge-only damage, recovery/protection, chronological pulse priority, unique +75 and historical +50, presentation, 30/60/120Hz and irregular 50ms vs 4000Hz reference, lifecycle and isolated storage OK
+✔ tests\automated\voidParasiteCombat.test.mjs (220.1317ms)
+ℹ tests 51
+ℹ suites 0
+ℹ pass 50
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 45784.6571
+
+✖ failing tests:
+
+test at tests\automated\pack20Stability.test.mjs:1:1
+✖ tests\automated\pack20Stability.test.mjs (104.4985ms)
+  'test failed'

@@ -19,7 +19,7 @@ function fixture(options={}) {
   audio:{play:key=>sounds.push(key)},onGameOver:event=>deaths.push(event),
   onScore:(value,receipt)=>{if(receipt.amount===75)assert.equal(model.parasite.snapshot().phase,'destroyed','remove before reward');rewards.push(receipt);},...options});
  return Object.assign({model,damage,rewards,deaths,sounds,
-  step(dt,current=head,previous=current){head=current;return model.update(dt,{width:600,height:320,head:current,previousHead:previous});},
+  step(dt,current=head,previous=current){head=current;return model.update(dt,{width:600,height:320,bodyTrail:[],head:current,previousHead:previous});},
   head(value){head=value;},active(value){active=value;},
   fill(){while(!model.energy.isReady())model.energy.absorbNormalFragment();}},model);
 }
@@ -70,7 +70,7 @@ assert.equal(movingCircleContact(null,far,near,near),null);
 {
  const r=charging({stabilityConfig:{initial:20,maximum:100}});r.step(.05,{x:100,y:100});assert.equal(r.damage.length,1);assert.equal(r.deaths.length,1);assert.equal(r.stability.snapshot().stability,0);advance(r,2,near);assert.equal(r.deaths.length,1);assert.equal(r.trigger(),false);
 }
-// Same-time priority, then the distinct case damage precedes a later pulse.
+// Any neutralization in the same step precedes damage, regardless of TOI order.
 {
  const r=charging();r.head({x:100,y:100});r.fill();assert.equal(r.trigger(),true);r.step(.05,{x:100,y:100});assert.equal(r.parasite.snapshot().phase,'destroyed');assert.equal(r.damage.length,0);assert.equal(r.score.snapshot().points,75);assert.equal(r.rewards.length,1);assert.equal(r.rewards[0].amount,75);assert.equal(r.energy.snapshot().energy,0);
  advance(r,1,near);assert.equal(r.score.snapshot().points,75);assert.equal(r.damage.length,0);
@@ -78,7 +78,8 @@ assert.equal(movingCircleContact(null,far,near,near),null);
  const text=[];r.presentation.render({save(){},restore(){},fillText:t=>text.push(t),fillRect(){}}); // Feedback expired after the second above.
 }
 {
- const r=charging();r.head({x:117,y:100});r.fill();r.trigger();r.step(.05,{x:100,y:100});assert.equal(r.damage.length,1);assert.equal(r.stability.snapshot().stability,80);assert.equal(r.score.snapshot().points,75);assert.equal(r.parasite.snapshot().phase,'destroyed','a later pulse does not erase damage already taken');
+ const r=charging();r.head({x:117,y:100});r.fill();r.trigger();r.step(.05,{x:100,y:100});assert.equal(r.damage.length,0);assert.equal(r.stability.snapshot().stability,100);assert.equal(r.score.snapshot().points,75);assert.equal(r.parasite.snapshot().phase,'destroyed','later TOI in the same step has offensive priority');
+ close(r.parasite.drainEvents().find(e=>e.type==='destroyed').time,9.4+5/525);
  const text=[];r.presentation.render({save(){},restore(){},fillText:t=>text.push(t),fillRect(){}});assert.deepEqual(text,['+75']);
 }
 {
@@ -86,12 +87,13 @@ assert.equal(movingCircleContact(null,far,near,near),null);
  r.head({x:center,y:100});r.fill();r.trigger();r.step(.05,{x:100,y:100},{x:200,y:100});
  assert.equal(r.damage.length,0,'equal nonzero TOI gives pulse priority');assert.equal(r.score.snapshot().points,75);
 }
-// All living phases are neutralizable; waiting/destroyed have no target.
+// Appearance is invulnerable; all subsequent living phases are neutralizable.
 for(const phase of ['appearing','observing','preparing','charging','recovering']){
  const r=fixture();advance(r,phase==='appearing'?8.1:8.6,far);
  if(['preparing','charging','recovering'].includes(phase))advance(r,phase==='preparing'?.2:phase==='charging'?.8:1.4,near);
  assert.equal(r.parasite.snapshot().phase,phase);
- const beforeDamage=r.damage.length,p=r.parasite.snapshot().position;r.head(p);r.fill();r.trigger();r.step(.01,far);assert.equal(r.parasite.snapshot().phase,'destroyed',phase);assert.equal(r.score.snapshot().points,75);assert.equal(r.damage.length,beforeDamage);
+ const beforeDamage=r.damage.length,p=r.parasite.snapshot().position;r.head(p);r.fill();r.trigger();r.step(.01,far);
+ assert.equal(r.parasite.snapshot().phase,phase==='appearing'?'appearing':'destroyed',phase);assert.equal(r.score.snapshot().points,phase==='appearing'?0:75);assert.equal(r.damage.length,beforeDamage);
 }
 {
  const r=fixture();r.fill();r.trigger();advance(r,.4,far);assert.equal(r.score.snapshot().points,0);assert.equal(r.parasite.snapshot().phase,'waiting');
@@ -142,9 +144,11 @@ for(const center of [null,300,302]) {
  if(center===302){assert.equal(reference.hp,80);assert.equal(reference.score,75);assert.equal(reference.damage,1);}
  for(const steps of [[1/30],[1/60],[1/120],[.007,.05,.013,.029,.041]]){
   const result=trace(steps,center);
-  for(const key of ['hp','score','damage','phase'])assert.equal(result[key],reference[key],`${center}/${steps}: ${key}`);
-  close(result.remaining,reference.remaining,2e-6);
-  if(center===null)close(result.contact,reference.contact,2e-6);else close(result.destroyed,reference.destroyed,2e-6);
+  for(const key of ['score','phase'])assert.equal(result[key],reference[key],`${center}/${steps}: ${key}`);
+  if(center!==302)for(const key of ['hp','damage'])assert.equal(result[key],reference[key],`${center}/${steps}: ${key}`);
+  else assert.ok((result.hp===80&&result.damage===1)||(result.hp===100&&result.damage===0),"same-step priority depends on actual step partition, never duplicates damage");
+  close(result.remaining,reference.remaining,center===302?Math.max(...steps)+1e-6:2e-6);
+  if(center===null)close(result.contact,reference.contact,2e-6);else close(result.destroyed,reference.destroyed,center===302?Math.max(...steps)+1e-6:2e-6);
  }
 }
 {
@@ -160,4 +164,4 @@ for(const center of [null,300,302]) {
  const main=readFileSync(new URL('../../src/main.js',import.meta.url),'utf8');assert.doesNotMatch(main,/voidParasite/);
  const controls=readFileSync(new URL('../../src/systems/impulseInput.js',import.meta.url),'utf8');assert.doesNotMatch(controls,/voidParasite/);
 }
-console.log('Combat V2 Lot 2: moving disks 17+12, charge-only damage, recovery/protection, chronological pulse priority, unique +75 and historical +50, presentation, 30/60/120Hz and irregular 50ms vs 4000Hz reference, lifecycle and isolated storage OK');
+console.log('Combat V2 Lot 2: moving disks 17+12, charge-only damage, recovery/protection, same-step pulse priority, invulnerable appearance, unique +75 and historical +50, temporal geometry vs 4000Hz reference, lifecycle and isolated storage OK');
