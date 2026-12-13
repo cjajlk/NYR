@@ -10,6 +10,11 @@ export function createMainMenu(onPlay, readTotals = () => ({}), weekly = null, c
   identity.textContent = window.CJajlkAccount?.getDisplayPseudo?.() || 'Joueur';
   const identityLink = document.createElement('a');
   identityLink.href = 'https://cjajlk.github.io/cjajlkGames-V2-test/v2/#profil'; identityLink.className='menu-profile-link'; identityLink.textContent = 'Profil CJAJLK Games';
+  const hubReturn = document.createElement("a");
+  hubReturn.href = "https://cjajlk.github.io/cjajlkGames-V2-test/v2/#jeux";
+  hubReturn.dataset.cjReturn = "games";
+  hubReturn.setAttribute("style", "display:inline-flex;box-sizing:border-box;align-items:center;justify-content:center;max-width:100%;min-height:44px;padding:4px 10px;margin:2px 0;color:inherit;background:rgba(95,105,155,.12);border:1px solid rgba(160,168,200,.55);border-radius:8px;font:inherit;font-size:.81rem;line-height:1.2;text-decoration:none;white-space:nowrap;vertical-align:middle;touch-action:manipulation");
+  hubReturn.textContent = "← Retour au Hub";
   const title = document.createElement("h1");
   const about = document.createElement("p");
   about.textContent = "NYR";
@@ -80,7 +85,7 @@ export function createMainMenu(onPlay, readTotals = () => ({}), weekly = null, c
   if (shopPanel) element.append(shop, shopPanel.element);
   element.append(modes, survivalPanel.element, storyPanel.element, statsTabs, statNote, pilotHelp);
   if(hasLegacy)element.append(legacyPanel.element);
-  element.append(identity, identityLink);
+  element.append(identity, identityLink, hubReturn);
   const audioOptions = document.createElement("section");
   audioOptions.className = "audio-options";
   const sound = command("", () => {
@@ -146,6 +151,8 @@ export function createMainMenu(onPlay, readTotals = () => ({}), weekly = null, c
     }
     pilotHelp.hidden=page!=="modes"&&page!=="options";
     identity.hidden=identityLink.hidden=page!=="home"&&page!=="options";
+    hubReturn.hidden = page !== "home";
+    hubReturn.style.display = hubReturn.hidden ? "none" : "inline-flex";
     about.hidden = page !== "about";
     back.hidden = page === "home";
     for (const button of [play, options, information, back, statistics, challenges, shop]) button.disabled = !available;

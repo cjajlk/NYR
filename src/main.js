@@ -27,7 +27,7 @@ import { createZoneExitPortal, renderZoneExitPortal } from "./gameplay/zoneExitP
 import { createNyrCombo } from "./gameplay/nyrCombo.js";
 import { createComboDisplay } from "./ui/comboDisplay.js";
 import { createReturnMenu } from "./ui/returnMenu.js";
-import { createMainMenu } from "./ui/mainMenu.js";
+import { createMainMenu } from "./ui/mainMenu.js?v=hubretour1";
 import { APP_CONFIG } from "./core/appConfig.js";
 import { createDisplayManager } from "./core/displayManager.js";
 import { createGameLoop } from "./core/gameLoop.js";
