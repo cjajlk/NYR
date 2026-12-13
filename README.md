@@ -1,35 +1,33 @@
 # NYR
 
-**Slogan :** « Absorbez. Grandissez. Survivez. »
+**Absorbez. Grandissez. Survivez.**
 
-NYR est un jeu autonome de l’écosystème CJAJLK Games. Le joueur y contrôlera une petite créature astrale de type dragon-serpent qui avancera en permanence, absorbera des fragments d’énergie, grandira, évoluera visuellement et tentera de survivre le plus longtemps possible.
+[▶ Jouer à NYR](https://cjajlk.github.io/NYR/) · [CJAJLK Games](https://cjajlk.github.io/cjajlkGames-V2-test/v2/)
 
-## Statut
+Pilotez un dragon-serpent astral : absorbez des fragments, faites évoluer ses quatre formes et traversez les vortex.
 
-PACK 53 — Mode Survie implémenté, en attente des essais réels de CJ sur téléphone.
+## Modes
 
-Survie se débloque après la première conclusion réussie de l’Histoire. Il reprend les quatre zones et les portails du Voyage Infini, avec une défaite immédiate par autocollision et une vitesse de 100 %, 105 %, 110 %, 115 %, puis 120 % selon le cycle. Trois défis permanents accordent au total 250 Éclats, une seule fois. Les records Survie sont séparés.
+- **Histoire** : quatre chapitres, avec un défi facultatif par zone. Terminez l’Histoire pour débloquer Voyage infini et Survie.
+- **Voyage infini** : enchaînez les cycles et améliorez votre meilleur score. Le retour près du centre reste possible en quittant l’écran.
+- **Survie** : évitez votre corps et le bord de l’arène. Quitter l’arène termine la partie. Les anciens records, réalisés avec recentrage, se consultent séparément dans **Statistiques → Survie · archives** lorsqu’ils existent.
 
-Les contrôles existants restent souris sur PC et toucher/glisser sur téléphone. Aucun contrôle clavier ou manette de déplacement n’existe dans ce socle ; le PACK 53 n’en ajoute pas. Voir `docs/checkpoints/CHECKPOINT_PACK_53.md` pour les vérifications et limites de livraison.
+## Contrôles et collection
 
-## Vérification
+- PC : dirigez NYR avec la souris. Mobile : touchez et glissez en paysage.
+- Utilisez **Espace** ou le bouton à l’écran pour déclencher l’Impulsion lorsqu’elle est chargée.
+- Les skins sont cosmétiques. Le Premier Skin coûte 300 Éclats ; à la première validation de fin d’Histoire, le solde est complété si nécessaire pour les joueurs qui ne le possèdent pas.
+- La **Couronne solaire** récompense les quatre défis de zone. La **Faille du Vide** se gagne en terminant deux cycles dans une même partie de Survie.
+- **Options** : musique et effets sonores indépendants. La nappe astrale s’arrête en pause et reprend à la reprise de la partie.
 
-Avec une version récente de Node.js : `node --test tests/automated/*.test.mjs`.
-Pour jouer, servir le dossier avec un serveur HTTP local et ouvrir `index.html` dans le navigateur.
+## Profil et sauvegardes
 
-## Plateformes et format
+NYR reprend le pseudo du Hub et lui transmet le temps de jeu actif, visible dans **Mes aventures**. En pause, dans les menus ou en portrait, le compteur ne tourne pas. Les CJ sont gérés par le Hub ; les achats de NYR se font en Éclats. Les sauvegardes de progression restent locales à ce navigateur.
 
-- Mobile : orientation paysage.
-- PC : format horizontal classique.
-- Tous les futurs chemins de fichiers et d’assets devront rester relatifs à la racine du projet.
+## Développement
 
-## Écosystème CJAJLK
+Servez le dossier en HTTP et ouvrez `index.html`. Lancez les tests avec `node --test tests/automated/*.test.mjs`.
 
-NYR devra plus tard reconnaître le profil global CJAJLK et son solde CJ partagé. Cette intégration n’est pas réalisée dans le PACK 0 : le projet ne crée aucun profil CJ concurrent et ne contient encore aucun raccord au compte global.
-
-## Documents de référence
-
-- Canon : `docs/canon/NYR_DIRECTION_V1_CANON_2026-09-09.txt`
-- Références visuelles : `assets/images/references/`
-- Règles Work : `docs/work/WORK_RULES.md`
-- Checkpoints : `docs/checkpoints/`
+- [Direction du jeu](docs/canon/NYR_DIRECTION_V1_CANON_2026-09-09.txt)
+- [Archives de développement](docs/checkpoints/)
+- Audio original de synthèse : `scripts/generateAstralAudio.py`.
