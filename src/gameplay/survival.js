@@ -1,5 +1,27 @@
 import { NYR_PROTOTYPE_CONFIG, MAX_VISIBLE_SEGMENTS } from "./nyrPrototypeConfig.js";
 
+export const CLASSIC_SURVIVAL_STATISTICS_KEY="nyrSurvivalStatisticsV1";
+export const STRICT_SURVIVAL_STATISTICS_KEY="nyrSurvivalStrictStatisticsV1";
+export const hasLeftSurvivalArena=(head,width,height)=>head.x<0||head.y<0||head.x>width||head.y>height;
+export function renderSurvivalBorder(ctx,head,width,height){
+  if(width<32||height<32)return;
+  const clearance=Math.max(0,Math.min(head.x,head.y,width-head.x,height-head.y));
+  const intensity=Math.max(0,1-clearance/62);
+  ctx.save();
+  ctx.strokeStyle=`rgba(255,136,135,${.28+intensity*.36})`;ctx.lineWidth=2;
+  ctx.strokeRect(4,4,width-8,height-8);
+  if(intensity>0){
+    ctx.strokeStyle=`rgba(255,191,148,${intensity*.65})`;ctx.lineWidth=1.6;
+    ctx.beginPath();
+    if(head.x<62){ctx.moveTo(6,Math.max(7,head.y-34));ctx.lineTo(6,Math.min(height-7,head.y+34));}
+    if(width-head.x<62){ctx.moveTo(width-6,Math.max(7,head.y-34));ctx.lineTo(width-6,Math.min(height-7,head.y+34));}
+    if(head.y<62){ctx.moveTo(Math.max(7,head.x-34),6);ctx.lineTo(Math.min(width-7,head.x+34),6);}
+    if(height-head.y<62){ctx.moveTo(Math.max(7,head.x-34),height-6);ctx.lineTo(Math.min(width-7,head.x+34),height-6);}
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 export const SURVIVAL_CHALLENGES = Object.freeze([
   { id: "time", title: "Premier survivant", reward: 50, metric: "activeTime", target: 300 },
   { id: "length", title: "Maître des trajectoires", reward: 75, metric: "maxLength", target: 80 },

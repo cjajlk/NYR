@@ -28,7 +28,8 @@ function intersectsSurface(state, width, height) {
 export function createMobileAsteroidSystem({
   random = Math.random,
   config = MOBILE_ASTEROID_CONFIG,
-  onHeadContactStarted = () => {}
+  onHeadContactStarted = () => {},
+  requireSafeLaunch = false
 } = {}) {
   const state = {
     active: false,
@@ -79,11 +80,25 @@ export function createMobileAsteroidSystem({
       let edge = Math.floor(random() * 4) % 4;
       if (edge === state.previousSpawnEdge) edge = (edge + 1) % 4;
       const candidate = createSpawnCandidate(edge, width, height);
-      const clearance = candidateClearance(candidate, headState, fragments);
+      let clearance = candidateClearance(candidate, headState, fragments);
+      if (requireSafeLaunch) {
+        const offset = state.radius + config.spawnMarginPixels;
+        const vertical = edge >= 2;
+        const cosine = Math.cos(candidate.direction), sine = Math.sin(candidate.direction);
+        const t = offset / Math.abs(vertical ? sine : cosine);
+        const entry = {x:candidate.x+cosine*t,y:candidate.y+sine*t};
+        const lane = vertical ? entry.x : entry.y, span = vertical ? width : height;
+        if (lane < state.radius || lane > span-state.radius) continue;
+        const untilVisible = {x:entry.x+cosine*state.radius*2,y:entry.y+sine*state.radius*2};
+        clearance = Math.min(clearance, distanceBetween(entry,headState)-config.minimumHeadSpawnDistancePixels,
+          distanceBetween(untilVisible,headState)-config.minimumHeadSpawnDistancePixels,
+          ...fragments.map(other=>distanceBetween(entry,other)-(other.radius ?? 0)-config.minimumFragmentSpawnDistancePixels));
+      }
       if (!best || clearance > best.clearance) best = { candidate, clearance };
       if (clearance >= 0) break;
     }
 
+    if (!best || (requireSafeLaunch && best.clearance < 0)) { state.active = false; return; }
     const selected = best.candidate;
     state.x = selected.x;
     state.y = selected.y;
@@ -154,5 +169,6 @@ export function createMobileAsteroidSystem({
     state.y += offset.y;
   }
 
-  return Object.freeze({ syncZone, update, revalidate, translate, snapshot });
+  function clear() { state.active = false; state.headContact = false; state.hasEnteredSurface = false; }
+  return Object.freeze({ syncZone, update, revalidate, translate, snapshot, clear });
 }

@@ -17,7 +17,7 @@ if (!hz) {
     addEventListener(name, fn) { if (!this.listeners.has(name)) this.listeners.set(name, new Set()); this.listeners.get(name).add(fn); }
     removeEventListener(name, fn) { this.listeners.get(name)?.delete(fn); }
     emit(name, event) {
-      const selectInfinite = !process.env.NYR_IMPULSE_UI_TEST && !process.env.NYR_COMBAT_TEST && !process.env.NYR_IMPULSE_TEST && !process.env.NYR_STORY_TEST && !process.env.NYR_SURVIVAL_TEST && name === "click" && this.textContent === "JOUER" && !this.hidden && !this.disabled;
+      const selectInfinite = !process.env.NYR_RECENTER_MODE && !process.env.NYR_IMPULSE_UI_TEST && !process.env.NYR_COMBAT_TEST && !process.env.NYR_IMPULSE_TEST && !process.env.NYR_STORY_TEST && !process.env.NYR_SURVIVAL_TEST && name === "click" && this.textContent === "JOUER" && !this.hidden && !this.disabled;
       for (const fn of [...(this.listeners.get(name) ?? [])]) fn(event);
       // Legacy gameplay scenarios explicitly select the already-unlocked Infinite mode.
       if (selectInfinite) {
@@ -31,7 +31,8 @@ if (!hz) {
     style = {}; children = []; hidden = false;
     append(...items) { this.children.push(...items); }
     replaceChildren(...items) { this.children = items; }
-    setAttribute() {}
+    setAttribute(key,value) { (this.attributes ??= new Map()).set(key,String(value)); }
+    getAttribute(key) { return this.attributes?.get(key) ?? null; }
     getBoundingClientRect() { return { ...bounds, left: 0, top: 0 }; }
     getContext() { return context; }
   }
@@ -59,6 +60,7 @@ if (!hz) {
       absorptionFeedback, zoneBackgroundTransition, farStarsParallax, midNebulaParallax,
       nearParticlesParallax, decorativeAsteroidsParallax, stabilityDisplay, gameLoop, canvas };
     gameLoop.start();`);
+  if (process.env.NYR_STORY_TEST) source = source.replace("readStory: weeklyChallenges.storySnapshot", "storyDetour, astralImpulse, readMastery:weeklyChallenges.masterySnapshot, readStory: weeklyChallenges.storySnapshot");
   if (process.env.NYR_ACTION_TEST) source = source.replace("readStory: weeklyChallenges.storySnapshot", "actionEvents, readStory: weeklyChallenges.storySnapshot");
   if (process.env.NYR_IMPULSE_TEST) source = source.replace("readStory: weeklyChallenges.storySnapshot", "astralImpulse, actionEvents, readStory: weeklyChallenges.storySnapshot");
   if (process.env.NYR_COMBAT_TEST) source = source.replace("readStory: weeklyChallenges.storySnapshot", "astralImpulse, impulseCombat, actionEvents, readStory: weeklyChallenges.storySnapshot");
@@ -67,6 +69,11 @@ if (!hz) {
   const snapshot = p => Object.fromEntries(Object.entries(p).filter(([, value]) => value.snapshot).map(([key, value]) => [key, value.snapshot()]));
   const frame = () => { timestamp += 1000 / hz; const callbacks = queue; queue = []; callbacks.forEach(fn => fn(timestamp)); };
   const button = p => p.stabilityDisplay.gameOverElement.children[2];
+  if (process.env.NYR_RECENTER_MODE) {
+    const {verifyRecenter}=await import("./zoneMastery.test.mjs");
+    verifyRecenter({app,frame,hz,mode:process.env.NYR_RECENTER_MODE});
+    process.exit(0);
+  }
   if (process.env.NYR_IMPULSE_UI_TEST) {
     const { verifyImpulseUiRuntime } = await import("./astralImpulseUiRuntime.test.mjs");
     verifyImpulseUiRuntime({ app, frame, hz, setBounds: value => { bounds = value; } });

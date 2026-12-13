@@ -153,7 +153,7 @@ export function verifyImpulseRuntime({ app, frame, hz, setBounds }) {
   p = globalThis.probe;
   if (mode === "story") p.storyDisplay.element.children[0].children[4].emit("click");
   assert.equal(p.astralImpulse.snapshot().energy, 0);
-  const allowed = new Set(["nyrWeeklyChallengesV1", "nyrStatisticsV1", "nyrStoryStatisticsV1", "nyrSurvivalStatisticsV1"]);
+  const allowed = new Set(["nyrWeeklyChallengesV1", "nyrStatisticsV1", "nyrStoryStatisticsV1", "nyrSurvivalStrictStatisticsV1"]);
   assert.ok(writes.every(w => allowed.has(w.key)), "no new storage key or global profile write");
   assert.ok(writes.every(w => !/"(?:energy|astralImpulse|impulse)"\s*:/.test(w.value)), "no energy in saved payloads");
 }

@@ -1,3 +1,4 @@
+import { drawClassicHeadV2 } from "./classicHeadV2.js";
 import { NYR_PROTOTYPE_CONFIG } from "./nyrPrototypeConfig.js";
 import { NYR_FORMS } from "./nyrProgression.js";
 import { NYR_ABSORPTION_FEEDBACK_CONFIG } from "./nyrAbsorptionFeedback.js";
@@ -67,8 +68,12 @@ function drawOrganicSegment(context, pose, lengthRadius, widthRadius, alpha, isS
   context.shadowColor = isSpectre ? "#62dfff" : "#7652ff";
   context.shadowBlur = isSpectre ? 7 : 2;
   context.beginPath();
-  context.ellipse(0, 0, lengthRadius, widthRadius, 0, 0, Math.PI * 2);
-  context.fillStyle = `rgba(83, 54, 151, ${alpha})`;
+  context.moveTo(-lengthRadius, 0);
+  context.quadraticCurveTo(-lengthRadius*.2,-widthRadius*1.35,lengthRadius*.72,-widthRadius*.55);
+  context.quadraticCurveTo(lengthRadius,-widthRadius*.12,lengthRadius,0);
+  context.quadraticCurveTo(lengthRadius*.75,widthRadius*.8,0,widthRadius*.91);
+  context.quadraticCurveTo(-lengthRadius*.7,widthRadius*.68,-lengthRadius,0);
+  context.fillStyle = `rgba(64, 82, 155, ${alpha})`;
   context.fill();
   context.strokeStyle = `rgba(102, 218, 255, ${alpha * 0.7})`;
   context.lineWidth = 1.5;
@@ -164,106 +169,6 @@ function drawAbsorptionFeedback(context, tailPose, feedback, feedbackConfig) {
   context.restore();
 }
 
-function drawEclatHead(context) {
-  context.shadowColor = "#7652ff";
-  context.shadowBlur = 15;
-  context.fillStyle = "#171128";
-  context.strokeStyle = "#70dcff";
-  context.lineWidth = 2;
-  context.beginPath();
-  context.ellipse(0, 0, 17, 13, 0, 0, Math.PI * 2);
-  context.fill();
-  context.stroke();
-
-  context.shadowBlur = 4;
-  context.fillStyle = "#5d3fa8";
-  context.beginPath();
-  context.moveTo(-8, -10);
-  context.lineTo(-3, -20);
-  context.lineTo(2, -11);
-  context.moveTo(-8, 10);
-  context.lineTo(-3, 20);
-  context.lineTo(2, 11);
-  context.fill();
-}
-
-function drawSpectreHead(context) {
-  context.shadowColor = "#69ddff";
-  context.shadowBlur = 22;
-  context.strokeStyle = "#86ecff";
-  context.lineWidth = 2.4;
-  context.beginPath();
-  context.ellipse(-2, 0, 22, 12.5, 0, 0, Math.PI * 2);
-  context.fillStyle = "#151025";
-  context.fill();
-  context.stroke();
-
-  context.shadowBlur = 8;
-  for (const side of [-1, 1]) {
-    context.fillStyle = "#6848b6";
-    context.beginPath();
-    context.moveTo(-10, side * 9);
-    context.lineTo(-8, side * 25);
-    context.lineTo(1, side * 11);
-    context.closePath();
-    context.fill();
-
-    context.beginPath();
-    context.moveTo(-3, side * 10);
-    context.lineTo(-15, side * 18);
-    context.lineTo(-13, side * 7);
-    context.closePath();
-    context.fillStyle = "rgba(91, 101, 190, 0.9)";
-    context.fill();
-  }
-
-  context.beginPath();
-  context.moveTo(-15, 0);
-  context.lineTo(12, 0);
-  context.strokeStyle = "rgba(117, 230, 255, 0.72)";
-  context.lineWidth = 1.4;
-  context.stroke();
-}
-
-/* Decorative geometry only: collision and movement use their existing configuration. */
-function drawNocturneHead(context) {
-  context.shadowColor = "#7864ff";
-  context.shadowBlur = 24;
-  context.fillStyle = "#111b2b";
-  context.strokeStyle = "#708dff";
-  context.lineWidth = 2.5;
-  context.beginPath();
-  context.ellipse(-3, 0, 24, 14, 0, 0, Math.PI * 2);
-  context.fill();
-  context.stroke();
-  for (const side of [-1, 1]) {
-    context.beginPath();
-    context.moveTo(-9, side * 10);
-    context.quadraticCurveTo(-24, side * 33, -5, side * 31);
-    context.quadraticCurveTo(-14, side * 23, 1, side * 12);
-    context.closePath();
-    context.fillStyle = "#564394";
-    context.fill();
-    context.stroke();
-    context.beginPath();
-    context.moveTo(-18, side * 8);
-    context.lineTo(-32, side * 22);
-    context.quadraticCurveTo(-25, side * 12, -34, side * 10);
-    context.closePath();
-    context.fillStyle = "rgba(104, 95, 232, 0.38)";
-    context.fill();
-    context.stroke();
-  }
-  context.beginPath();
-  context.moveTo(-17, 0);
-  context.lineTo(-4, -5);
-  context.lineTo(14, 0);
-  context.lineTo(-4, 5);
-  context.closePath();
-  context.strokeStyle = "#94dcff";
-  context.stroke();
-}
-
 /* All additions are decorative; active simulation time freezes energy on suspension. */
 function drawDevoreurBody(context, poses, simulationTime = 0) {
   const phase = (simulationTime / 4) % 1;
@@ -304,28 +209,6 @@ function drawDevoreurBody(context, poses, simulationTime = 0) {
     context.restore();
   }
 }
-function drawDevoreurHead(context) {
-  context.save();
-  context.scale(1.18, 1.18);
-  drawNocturneHead(context);
-  context.restore();
-  for (const side of [-1, 1]) {
-    context.beginPath();
-    context.moveTo(-20, side * 9);
-    context.quadraticCurveTo(-30, side * 24, -46, side * 29);
-    context.quadraticCurveTo(-37, side * 15, -44, side * 10);
-    context.closePath();
-    context.fillStyle = "rgba(97, 97, 220, 0.28)";
-    context.strokeStyle = "rgba(131, 176, 255, 0.65)";
-    context.lineWidth = 1.2; context.fill(); context.stroke();
-    context.beginPath();
-    context.moveTo(-12, side * 14);
-    context.quadraticCurveTo(-24, side * 35, -7, side * 37);
-    context.strokeStyle = "rgba(203, 177, 114, 0.65)";
-    context.lineWidth = 1; context.stroke();
-  }
-}
-
 export function renderNyr(
   context,
   state,
@@ -334,7 +217,8 @@ export function renderNyr(
   config = NYR_PROTOTYPE_CONFIG,
   visualConfig = NYR_BODY_VISUAL_CONFIG,
   feedbackConfig = NYR_ABSORPTION_FEEDBACK_CONFIG,
-  skinSprites = null
+  skinSprites = null,
+  displayBoost = 1
 ) {
   const isDevoreur = progression.currentForm === NYR_FORMS.DEVOREUR;
   const isNocturne = progression.currentForm === NYR_FORMS.NOCTURNE || isDevoreur;
@@ -346,7 +230,7 @@ export function renderNyr(
   drawEnergyLinks(context, state, poses, isSpectre, visualConfig);
   drawAbsorptionFeedback(context, poses.at(-1), absorptionFeedback, feedbackConfig);
 
-  if (skinSprites?.(context, state, poses, progression.currentForm)) return;
+  if (skinSprites?.(context, state, poses, progression.currentForm, displayBoost)) return;
 
   for (let index = poses.length - 1; index >= 0; index -= 1) {
     const tailProgress = index / Math.max(1, poses.length - 1);
@@ -359,7 +243,7 @@ export function renderNyr(
       context,
       poses[index],
       visualConfig.segmentLengthRadius - tailProgress * 1.25,
-      visualConfig.segmentWidthRadius - tailProgress * 1.8,
+      (visualConfig.segmentWidthRadius - tailProgress * 1.8) * (1+(displayBoost-1)*Math.max(0,1-index/7)*.7),
       alpha,
       isSpectre,
       isNocturne
@@ -372,19 +256,7 @@ export function renderNyr(
   context.translate(state.x, state.y);
   context.rotate(state.heading);
 
-  if (isDevoreur) drawDevoreurHead(context);
-  else if (isNocturne) drawNocturneHead(context);
-  else if (isSpectre) drawSpectreHead(context);
-  else drawEclatHead(context);
-
-  context.fillStyle = "#b9f5ff";
-  context.shadowColor = "#65dcff";
-  context.shadowBlur = isDevoreur ? 18 : 10;
-  for (const eyeY of [-5, 5]) {
-    context.beginPath();
-    context.arc(7, eyeY, isDevoreur ? 3.3 : 2.7, 0, Math.PI * 2);
-    context.fill();
-  }
+  drawClassicHeadV2(context, progression.currentForm, displayBoost);
 
   context.restore();
 }

@@ -80,10 +80,11 @@ export function verifyDevoreur({ app, frame, snapshot, hz }) {
     const feedback = createNyrAbsorptionFeedback();
     feedback.trigger("devoreur");
     assert.equal(feedback.snapshot().active, true);
-    const arcs = [];
-    const context = new Proxy({}, { get: (_, key) => (...args) => { if (key === "arc") arcs.push(args); }, set: () => true });
+    const arcs = [], eyes = [];
+    const context = new Proxy({}, { get: (_, key) => (...args) => { if(key==="arc")arcs.push(args);if(key==="ellipse")eyes.push(args); }, set: () => true });
     renderNyr(context, p.movement.snapshot(), p.progression.snapshot(), feedback.snapshot());
-    assert.equal(arcs.length, 5, "two pulse rings, pulse core and two eyes");
+    assert.equal(arcs.length, 3, "two pulse rings and pulse core");
+    assert.equal(eyes.length, 2, "two visible eye details");
     for (let i = 0; i < hz; i++) feedback.update(1 / hz);
     assert.equal(feedback.snapshot().active, false);
     frame(); frame();

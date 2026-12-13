@@ -124,7 +124,7 @@ export function createNyrMovement(config = NYR_PROTOTYPE_CONFIG) {
     if (keepCount < state.trailSamples.length) state.trailSamples.length = keepCount;
   }
 
-  function update(deltaSeconds, width, height, speedMultiplier = 1) {
+  function update(deltaSeconds, width, height, speedMultiplier = 1, allowRecenter = true) {
     const previousX = state.x;
     const previousY = state.y;
     const maxTurn = config.turnRadiansPerSecond * deltaSeconds;
@@ -138,7 +138,7 @@ export function createNyrMovement(config = NYR_PROTOTYPE_CONFIG) {
     state.simulationTime += deltaSeconds;
     recordTrail(previousX, previousY);
     trimTrail();
-    keepPrototypeObservable(width, height, previousX, previousY);
+    if(allowRecenter)keepPrototypeObservable(width,height,previousX,previousY);
   }
 
   function snapshot() {

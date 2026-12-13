@@ -128,7 +128,8 @@ for (const viewport of viewports) {
 const drawingCalls = [];
 const fakeContext = {
   save() {}, restore() {}, translate() {}, beginPath() {}, closePath() {}, fill() {}, stroke() {},
-  moveTo() {}, lineTo() {}, arc() {},
+  moveTo() {}, lineTo() {}, arc() {}, rotate() {}, quadraticCurveTo() {},
+  createRadialGradient() { return { addColorStop() {} }; },
   set shadowColor(value) { drawingCalls.push(["shadowColor", value]); },
   set shadowBlur(value) { drawingCalls.push(["shadowBlur", value]); },
   set fillStyle(value) { drawingCalls.push(["fillStyle", value]); },

@@ -1,5 +1,6 @@
+import { ZONE_MASTERIES, SOLAR_MASTERY_ID, VOID_MASTERY_ID, VOID_MASTERY_CYCLES } from "./zoneMastery.js";
 import { SURVIVAL_CHALLENGES } from "./survival.js";
-import { SKINS } from "./skinCatalog.js";
+import { SKINS, STARTER_SKIN_PRICE } from "./skinCatalog.js";
 import { readStory, awardStoryChapter } from "./storyProgression.js";
 /* Calendar arithmetic uses local dates; UTC is used only to number the ISO week. */
 export function getLocalWeek(date) {
@@ -25,7 +26,7 @@ const limits = { normalFragments: 250, cycles: 5, devoreurRuns: 3, activeTime: 3
 const safe = value => Number.isFinite(value) && value >= 0 ? Math.min(value, Number.MAX_SAFE_INTEGER) : 0;
 export function createWeeklyChallenges({ now = () => new Date(), getStorage = () => globalThis.localStorage } = {}) {
   const fresh = (week, balance = 0, ownedSkins = [], story = readStory()) => ({ version: 1, weekId: week.id, balance, ownedSkins, story,
-    survival: {},
+    survival: {}, mastery: {}, starterCredited:false,
     progress: { normalFragments: 0, cycles: 0, devoreurRuns: 0, activeTime: 0 }, completed: {}, claimed: {} });
   let week = getLocalWeek(now());
   let state = fresh(week), dirty = false, unsavedTime = 0;
@@ -40,6 +41,8 @@ export function createWeeklyChallenges({ now = () => new Date(), getStorage = ()
     // A persisted debit must not be replaced by an older, higher in-memory balance.
     state.balance = Math.floor(safe(saved.balance));
     state.story = readStory(saved.story);
+    if(saved.starterCredited===true)state.starterCredited=true;
+    for (const feat of ZONE_MASTERIES) if(saved.mastery?.[feat.id]===true)state.mastery[feat.id]=true;
     for (const c of SURVIVAL_CHALLENGES) if (saved.survival?.[c.id] === true) state.survival[c.id] = true;
     if (Array.isArray(saved.ownedSkins)) state.ownedSkins = [...new Set([...state.ownedSkins,
       ...saved.ownedSkins.filter(id => typeof id === "string")])];
@@ -60,9 +63,9 @@ export function createWeeklyChallenges({ now = () => new Date(), getStorage = ()
     if (current.id !== week.id) {
       merge(read());
       week = current;
-      const survival = state.survival;
+      const {survival,mastery,starterCredited} = state;
       state = fresh(week, state.balance, state.ownedSkins, state.story);
-      state.survival = survival;
+      state.survival = survival; state.mastery=mastery; state.starterCredited=starterCredited;
       dirty = true; unsavedTime = 0;
     }
   }
@@ -110,16 +113,29 @@ export function createWeeklyChallenges({ now = () => new Date(), getStorage = ()
   function purchaseSkin(id) {
     refreshWeek(); merge(read()); markCompleted();
     const skin = SKINS.find(item => item.id === id);
-    if (!skin || id === "classic" || state.ownedSkins.includes(id) || state.balance < skin.price) return false;
+    if (!skin || skin.unlock || id === "classic" || state.ownedSkins.includes(id) || state.balance < skin.price) return false;
     // Debit and ownership share one atomic write in the existing wallet.
     return commit({ ...state, balance: state.balance - skin.price, ownedSkins: [...state.ownedSkins, id] });
   }
   function storySnapshot() { refreshWeek(); merge(read()); return readStory(state.story); }
-  function recordStoryChapter(chapter, run) {
+  function masterySnapshot() {
+    refreshWeek();merge(read());
+    return ZONE_MASTERIES.map(feat=>Object.freeze({...feat,completed:state.mastery[feat.id]===true}));
+  }
+  function recordStoryChapter(chapter, run, masteryAchieved = false) {
     refreshWeek(); merge(read()); markCompleted();
     const result = awardStoryChapter(state.story, chapter, run);
     // Completion, records, reward receipts and the existing balance commit together.
-    return result ? commit({ ...state, story: result.story, balance: state.balance + result.reward }) : false;
+    if(!result)return false;
+    const mastery={...state.mastery};
+    const feat=ZONE_MASTERIES.find(item=>item.chapter===chapter);
+    if(feat&&masteryAchieved===true)mastery[feat.id]=true;
+    const ownedSkins=ZONE_MASTERIES.every(item=>mastery[item.id])&&!state.ownedSkins.includes(SOLAR_MASTERY_ID)
+      ? [...state.ownedSkins,SOLAR_MASTERY_ID] : state.ownedSkins;
+    const firstFinish=chapter===4&&!state.starterCredited;
+    let balance=state.balance+result.reward;
+    if(firstFinish&&!ownedSkins.includes("test"))balance=Math.max(balance,STARTER_SKIN_PRICE);
+    return commit({...state,story:result.story,balance,mastery,ownedSkins,starterCredited:state.starterCredited||firstFinish});
   }
   function survivalSnapshot() {
     refreshWeek(); merge(read());
@@ -129,10 +145,12 @@ export function createWeeklyChallenges({ now = () => new Date(), getStorage = ()
     refreshWeek(); merge(read()); markCompleted();
     const earned = SURVIVAL_CHALLENGES.filter(c => !state.survival[c.id] &&
       Number.isFinite(run[c.metric]) && run[c.metric] >= c.target);
-    if (!earned.length) return [];
+    const unlock=Number.isFinite(run.cycles)&&run.cycles>=VOID_MASTERY_CYCLES&&!state.ownedSkins.includes(VOID_MASTERY_ID);
+    if (!earned.length&&!unlock) return [];
     const survival = { ...state.survival };
     for (const c of earned) survival[c.id] = true;
-    return commit({ ...state, survival, balance: state.balance + earned.reduce((sum, c) => sum + c.reward, 0) }) ? earned : [];
+    const ownedSkins=unlock?[...state.ownedSkins,VOID_MASTERY_ID]:state.ownedSkins;
+    return commit({ ...state, survival, ownedSkins, balance: state.balance + earned.reduce((sum, c) => sum + c.reward, 0) }) ? earned : [];
   }
   function commit(next) {
     try {
@@ -153,5 +171,5 @@ export function createWeeklyChallenges({ now = () => new Date(), getStorage = ()
     };
   }
   if (dirty) flush();
-  return Object.freeze({ snapshot, claim, flush, trackRun, purchaseSkin, storySnapshot, recordStoryChapter, survivalSnapshot, recordSurvival });
+  return Object.freeze({ snapshot, claim, flush, trackRun, purchaseSkin, storySnapshot, masterySnapshot, recordStoryChapter, survivalSnapshot, recordSurvival });
 }

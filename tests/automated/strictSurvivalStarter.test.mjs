@@ -1,0 +1,41 @@
+import assert from "node:assert/strict";
+import {createStatisticsStore} from "../../src/gameplay/runStatistics.js";
+import {createWeeklyChallenges,WEEKLY_KEY} from "../../src/gameplay/weeklyChallenges.js";
+import {createNyrMovement} from "../../src/gameplay/nyrMovement.js";
+import {hasLeftSurvivalArena, CLASSIC_SURVIVAL_STATISTICS_KEY as legacyKey, STRICT_SURVIVAL_STATISTICS_KEY as strictKey}
+  from "../../src/gameplay/survival.js";
+import {STARTER_SKIN_PRICE,SKINS} from "../../src/gameplay/skinCatalog.js";
+const keys=new Map();
+let denied=false;
+const storage={getItem:k=>keys.get(k)??null,setItem:(k,v)=>{if(denied)throw Error("disk");keys.set(k,v);}};
+const old=JSON.stringify({version:1,totals:{completedRuns:6,bestScore:55500,bestCycles:3}});
+keys.set(legacyKey,old);
+const current=createStatisticsStore(()=>storage,strictKey);
+const past=createStatisticsStore(()=>storage,legacyKey);
+assert.equal(current.snapshot().bestScore,0);assert.equal(past.snapshot().bestScore,55500);
+current.record({score:9000,activeTime:45,bestCombo:2,maxLength:8,cycles:1,normalFragments:6,pureFragments:0,damageEvents:0,stabilityLost:0});
+assert.equal(current.snapshot().bestScore,9000);assert.equal(keys.get(legacyKey),old);
+for(const point of [{x:-.01,y:25},{x:845,y:24},{x:1,y:-.01},{x:20,y:391}]){
+ assert.equal(hasLeftSurvivalArena(point,844,390),true);
+}
+assert.equal(hasLeftSurvivalArena({x:844,y:390},844,390),false);
+const move=createNyrMovement();move.reset(844,390);move.addSegments(8);
+for(let n=0;n<400;n++)move.update(1/60,844,390,1,false);
+assert.ok(move.snapshot().x>844);assert.equal(move.snapshot().segmentCount,12);
+move.fitViewport(780,390);assert.equal(hasLeftSurvivalArena(move.snapshot(),780,390),false);
+let date=new Date(2026,11,13,16);
+const options={getStorage:()=>storage,now:()=>date};
+let w=createWeeklyChallenges(options);
+const low={time:190,score:100,stability:1,combo:1};
+assert.equal(STARTER_SKIN_PRICE,300);
+assert.ok(SKINS.filter(s=>s.id!=="test"&&s.price>0).every(s=>s.price===750));
+for(let i=1;i<=3;i++)assert.equal(w.recordStoryChapter(i,low),true);
+assert.equal(w.snapshot().balance,0);
+denied=true;assert.equal(w.recordStoryChapter(4,low),false);denied=false;
+assert.equal(w.snapshot().balance,0);
+assert.equal(w.recordStoryChapter(4,low),true);
+assert.equal(w.snapshot().balance,300);
+assert.equal(w.purchaseSkin("test"),true);assert.equal(w.snapshot().balance,0);
+date=new Date(2026,11,14,16);w=createWeeklyChallenges(options);
+assert.equal(w.recordStoryChapter(4,low),true);assert.equal(w.snapshot().balance,0);
+assert.ok(JSON.parse(keys.get(WEEKLY_KEY)).starterCredited);

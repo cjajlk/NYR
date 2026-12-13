@@ -2,6 +2,13 @@ import { FRAGMENT_PROTOTYPE_CONFIG } from "./fragmentPrototypeConfig.js";
 import { NYR_ZONES } from "./nyrZoneProgression.js";
 import { MOBILE_ASTEROID_CONFIG } from "./mobileAsteroidSystem.js";
 export const CORRUPTION_MOTION = Object.freeze({ amplitudeX: 40, amplitudeY: 20, period: 4 });
+const corruptionPatterns = Object.freeze([
+  { period: 4.1, sign: 1, y: p => Math.sin(p*2) },
+  { period: 4.9, sign: -1, y: p => (Math.cos(p)-Math.cos(p*2))*.5 },
+  { period: 3.8, sign: 1, y: p => Math.sin(p)*.45-Math.sin(p*3)*.55 },
+  { period: 4.55, sign: -1, y: p => -Math.sin(p*2) }
+]);
+const patternIndex = value => Math.floor(Math.max(0,value)/10)%corruptionPatterns.length;
 export const PURE_FRAGMENT_INTERVAL = 10;
 export const CORRUPTION_CONFIG = Object.freeze({ firstAbsorption: 35, interval: 10 });
 
@@ -29,7 +36,9 @@ export function createFragmentSystem({
   onPureAbsorbed = null,
   onCorruptionContact = null,
   getVoidCorruptionInterval = () => CORRUPTION_CONFIG.interval,
-  getCurrentZone = () => null
+  getCurrentZone = () => null,
+  variedCorruption = true,
+  getSpawnExclusions = () => []
 } = {}) {
   const fragments = [];
   let pureFragment = null;
@@ -47,8 +56,11 @@ export function createFragmentSystem({
       point.y >= margin && point.y <= height - margin;
   }
 
+  function outsideExclusions(point) {
+    return getSpawnExclusions().every(zone=>distanceBetween(point,zone)>=zone.radius);
+  }
   function isSafe(point, head, bodyPoints, otherFragments, width, height) {
-    return isInsideSurface(point, width, height) &&
+    return isInsideSurface(point, width, height) && outsideExclusions(point) &&
       distanceBetween(point, head) >= config.minimumHeadDistancePixels &&
       bodyPoints.every((bodyPoint) => distanceBetween(point, bodyPoint) >= config.minimumBodyDistancePixels) &&
       otherFragments.every((fragment) => distanceBetween(point, fragment) >= config.minimumFragmentDistancePixels);
@@ -63,7 +75,8 @@ export function createFragmentSystem({
     if (safeCandidate) return safeCandidate;
 
     const occupied = [head, ...bodyPoints, ...otherFragments];
-    return candidates.reduce((best, candidate) => {
+    const preferred=candidates.filter(outsideExclusions);
+    return (preferred.length?preferred:candidates).reduce((best, candidate) => {
       const clearance = Math.min(...occupied.map((point) => distanceBetween(candidate, point)));
       return clearance > best.clearance ? { point: candidate, clearance } : best;
     }, { point: candidates[0], clearance: -1 }).point;
@@ -92,12 +105,17 @@ export function createFragmentSystem({
   function placeFragment(fragment, headState, width, height) {
     const otherFragments = [...fragments, ...(pureFragment ? [pureFragment] : []), ...(corruption ? [corruption] : [])]
       .filter((candidate) => candidate !== fragment);
-    const position = (fragment.kind ? fallbackPosition : findSafePosition)(
-      headState,
-      bodyPointsFrom(headState),
-      otherFragments,
-      width,
-      height
+    const body = bodyPointsFrom(headState);
+    const margin = Math.min(config.spawnMarginPixels, width * 0.2, height * 0.2);
+    let position;
+    if (fragment.kind === "corruption" && variedCorruption) {
+      // Only select among safe anchors; no additional calls to the shared random sequence.
+      const options = createFallbackCandidates(width, height, margin).filter(
+        point => isSafe(point, headState, body, otherFragments, width, height));
+      position = options[(fragment.generation * 17 + patternIndex(fragment.generation) * 7) % options.length];
+    }
+    position ??= (fragment.kind ? fallbackPosition : findSafePosition)(
+      headState, body, otherFragments, width, height
     );
     fragment.x = position.x;
     fragment.y = position.y;
@@ -131,10 +149,12 @@ export function createFragmentSystem({
       corruption.anchorX - margin, width - margin - corruption.anchorX));
     const amplitudeY = Math.max(0, Math.min(CORRUPTION_MOTION.amplitudeY,
       corruption.anchorY - margin, height - margin - corruption.anchorY));
-    corruption.motionTime = (corruption.motionTime + delta) % CORRUPTION_MOTION.period;
-    const phase = corruption.motionTime * Math.PI * 2 / CORRUPTION_MOTION.period;
-    corruption.x = corruption.anchorX + amplitudeX * Math.sin(phase);
-    corruption.y = corruption.anchorY + amplitudeY * Math.sin(phase * 2);
+    const pattern = variedCorruption ? corruptionPatterns[patternIndex(corruption.generation)] : null;
+    const period = pattern?.period ?? CORRUPTION_MOTION.period;
+    corruption.motionTime = (corruption.motionTime + delta) % period;
+    const phase = corruption.motionTime * Math.PI * 2 / period;
+    corruption.x = corruption.anchorX + amplitudeX * Math.sin(phase) * (pattern?.sign ?? 1);
+    corruption.y = corruption.anchorY + amplitudeY * (pattern ? pattern.y(phase) : Math.sin(phase * 2));
   }
 
   function update(headState, width, height, impulse = null) {

@@ -83,12 +83,14 @@ export function verifyShop({app,frame,snapshot,hz,setBounds}) {
   const menu=app.children.find(e=>e.className==="main-menu");
   menu.children.find(e=>e.textContent==="BOUTIQUE").emit("click");
   const panel=menu.children.find(e=>e.className==="shop-panel");assert.equal(panel.hidden,false);
-  const cards=panel.children[1].children, classic=cards[0].children.at(-1), test=cards[1].children.at(-1);
-  assert.equal(classic.textContent,"ÉQUIPÉ");assert.equal(test.textContent,"ACHETER — 750 ÉCLATS");
+  const cards=panel.children.find(e=>e.className==="shop-list").children,
+    classic=cards.find(e=>e.children[0].textContent==="CLASSIQUE").children.at(-1),
+    test=cards.find(e=>e.children[0].textContent==="PREMIER SKIN").children.at(-1);
+  assert.equal(classic.textContent,"ÉQUIPÉ");assert.equal(test.textContent,"ACHETER — 300 ÉCLATS");
   test.emit("click");assert.equal(test.textContent,"ÉQUIPER");test.emit("click");assert.equal(test.textContent,"ÉQUIPÉ");
   assert.equal(createCosmeticsStore(createWeeklyChallenges()).snapshot().equipped.skin,"test");
   for(let i=0;i<hz;i++)frame();assert.deepEqual(snapshot(p),before);
-  assert.deepEqual(p.readWeekly().challenges,weekly.challenges);assert.equal(p.readWeekly().balance,weekly.balance-750);
+  assert.deepEqual(p.readWeekly().challenges,weekly.challenges);assert.equal(p.readWeekly().balance,weekly.balance-300);
   assert.deepEqual(p.readTotals(),totals);
   window.innerWidth=440;window.innerHeight=956;setBounds({width:424,height:908});window.emit("resize");frame();
   classic.emit("click");assert.equal(p.readCosmetics().equipped.skin,"test","portrait cannot change equipment");

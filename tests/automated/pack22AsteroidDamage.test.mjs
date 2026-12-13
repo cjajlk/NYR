@@ -72,6 +72,6 @@ for (const [width, height] of [[1366, 768], [844, 390]]) {
 const partial = createNyrStability({ initial: 10, maximum: 100 });
 assert.equal(partial.applyAsteroidContact().stability, 0);
 const main = await readFile(new URL("../../src/main.js", import.meta.url), "utf8");
-assert.match(main, /createMobileAsteroidSystem\(\{\s*onHeadContactStarted\(\)\s*\{\s*stability\.applyAsteroidContact\(\);/);
+assert.match(main, /createMobileAsteroidSystem\(\{\s*onHeadContactStarted\(\)\s*\{\s*if \(simulationClock - lastEscortDamageAt < ESCORT_SAFE_GAP\) return;\s*stability\.applyAsteroidContact\(\);/);
 assert.ok(main.indexOf("const stability =") < main.indexOf("const mobileAsteroid ="));
 console.log("PACK 22 asteroid damage: tests OK");

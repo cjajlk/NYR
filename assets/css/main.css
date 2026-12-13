@@ -581,3 +581,107 @@ body {
   .main-menu h1 { font-size: 1.5rem; }
   .main-menu > .replay-button { padding: 0.3rem 1.5rem; }
 }
+
+/* Atelier astral. Same visual language as the zones, with clearer live status. */
+.main-menu[data-page="shop"],.main-menu[data-page="statistics"],.main-menu[data-page="challenges"]{
+  align-content:start;justify-content:flex-start;overflow-y:auto;overscroll-behavior:contain;
+}
+.main-menu[data-page="shop"] h1,.main-menu[data-page="challenges"] h1,.main-menu[data-page="statistics"] h1{
+  font-size:clamp(1.35rem,4vw,2.4rem);margin:.12rem 0;
+}
+.shop-panel,.challenges-panel{
+  display:flex;flex-direction:column;gap:.45rem;width:min(56rem,94vw);max-height:none;overflow:visible;flex-shrink:0;
+}
+.shop-panel[hidden],.challenges-panel[hidden],.stats-tabs[hidden],.atelier-section-note[hidden],.menu-pseudo[hidden],.menu-profile-link[hidden]{display:none}
+.atelier-stage{
+  order:-2;isolation:isolate;width:100%;padding:.55rem .85rem .65rem;text-align:center;border-radius:1rem;
+  border:1px solid #aeb9ff64;background:radial-gradient(ellipse at 70% 22%,#332c67 0,#171a39 39%,#0b1027 80%);
+  box-shadow:inset 0 0 35px #0e1028,0 7px 25px #04061580;
+}
+.main-menu .atelier-kicker{font:650 .7rem/1.3 system-ui;letter-spacing:.13em;color:#82e8e6;margin:0}
+.atelier-skin-title{font:680 clamp(1.08rem,4vw,1.56rem)/1.25 system-ui;letter-spacing:.04em;margin:.2rem 0 0;color:#f2effe}
+.atelier-canvas{display:block;width:min(100%,460px);height:auto;max-height:23dvh;object-fit:contain;margin:0 auto}
+.atelier-forms,.stats-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.3rem;max-width:34rem;width:100%;margin:auto}
+.stats-tabs{grid-template-columns:repeat(3,minmax(0,1fr));order:0}
+.atelier-tab{
+  min-width:0;min-height:44px;padding:.28rem .3rem;border:1px solid #a5a9ee55;border-radius:.65rem;background:#111731;
+  color:#e0e6ff;font:650 clamp(.65rem,2.2vw,.86rem)/1.25 system-ui;cursor:pointer
+}
+.atelier-tab[aria-pressed="true"]{border-color:#9df4e5;background:#27434d;color:#dcfff8}
+.atelier-tab:focus-visible,.menu-profile-link:focus-visible{outline:2px solid #a4ffef;outline-offset:2px}
+.main-menu .atelier-form-note,.main-menu .atelier-section-note{
+  font:500 .78rem/1.4 system-ui;letter-spacing:normal;color:#bbc9e2;margin:.25rem auto;text-align:center;
+}
+.main-menu .shop-panel .shards-balance{align-self:center;border:1px solid #c1a8ff55;background:#211e40;border-radius:2rem;color:#efe2ff;padding:.25rem .7rem;margin:0;font:650 .82rem system-ui;letter-spacing:.025em}
+.shop-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+.shop-card{gap:.35rem;text-align:left;background:linear-gradient(145deg,#191f3b,#0d1329);border-radius:.8rem}
+.shop-card[data-selected="true"]{border-color:#a6f6ed}
+.shop-card .shop-skin-name{color:#ece8ff;font-size:.82rem}
+.shop-card .shop-skin-note{min-height:2em}
+.shop-card .shop-skin-price{color:#debeff}
+.shop-card .atelier-tab,.shop-card .replay-button{min-height:44px}
+.atelier-section-title{order:-2;font:650 1.12rem/1.3 system-ui;margin:.15rem 0;letter-spacing:.02em;color:#ece8ff}
+.challenge-period{color:#c3d1ec;text-align:left;font-size:.75rem}
+.challenge-card{border-radius:.8rem;padding:.57rem .7rem;gap:.26rem;background:linear-gradient(145deg,#191f3b,#0c1228)}
+.challenge-card[data-status="available"]{border-color:#9cffee}
+.challenge-card[data-status="claimed"]{border-color:#b9ddaa80}
+.challenge-meter{width:100%;height:.55rem;accent-color:#77e1d8}
+.challenge-reward{color:#e4c4ff}
+.challenge-status{color:#b4d8db;font:650 .68rem system-ui}
+.survival-cards{border-top:1px solid #c4b0ff52;margin:.6rem 0 0;padding:.6rem 0 0}
+.survival-cards .atelier-section-note{text-align:left}
+.main-menu[data-page="statistics"] .statistics-grid{grid-template-columns:repeat(3,minmax(0,1fr));width:min(54rem,92vw);gap:.5rem}
+.statistics-grid>div{background:linear-gradient(150deg,#1d2543,#0e122a);border:1px solid #b4bffb4a;border-radius:.75rem;padding:.55rem .7rem}
+.statistics-grid>div:first-child{border-color:#85daceab}
+.statistics-grid dd{color:#edf4ff;font-size:1.28rem}
+.stats-note,.pilot-help{max-width:min(36rem,90vw);text-wrap:pretty}
+.main-menu .menu-pseudo,.menu-profile-link{font:600 .76rem/1.4 system-ui;letter-spacing:normal;text-align:center;margin:0}
+.menu-pseudo{color:#a7f0e2}
+.menu-profile-link{color:#dfd3ff;text-underline-offset:.2em;min-height:36px;display:grid;place-items:center}
+.main-menu[data-page="home"] .menu-pseudo,.main-menu[data-page="home"] .menu-profile-link{order:5}
+@media(max-height:500px){
+ .atelier-stage{padding:.35rem .45rem}
+ .atelier-canvas{max-height:31dvh}
+ .shop-card{padding:.45rem}
+ .main-menu[data-page="home"] .menu-profile-link{min-height:34px}
+}
+@media(max-width:620px){
+ .shop-list,.main-menu[data-page="statistics"] .statistics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.main-menu[data-page="shop"] .menu-back,.main-menu[data-page="statistics"] .menu-back,.main-menu[data-page="challenges"] .menu-back{
+  position:static;order:-1;min-height:44px;background:#131a33;flex-shrink:0;
+}
+
+.shop-collection-title{margin:.45rem 0 0;text-align:center;color:#e6d9fc;font:650 .93rem/1.35 system-ui}
+.shop-card[data-skin="eclipse"],.atelier-stage[data-skin="eclipse"]{--skin-accent:#f3ca79}
+.shop-card[data-skin="aurore"],.atelier-stage[data-skin="aurore"]{--skin-accent:#8cebd9}
+.shop-card[data-skin="obsidienne"],.atelier-stage[data-skin="obsidienne"]{--skin-accent:#ffae76}
+.atelier-stage:is([data-skin="eclipse"],[data-skin="aurore"],[data-skin="obsidienne"]){
+ border-color:color-mix(in srgb,var(--skin-accent) 43%,#263b5f);
+ background:radial-gradient(ellipse at 68% 28%,color-mix(in srgb,var(--skin-accent) 18%,#161d36),#111831 48%,#0a1024 85%);
+}
+.atelier-stage .atelier-skin-title,.shop-card .shop-skin-name{color:var(--skin-accent,#ece8ff)}
+.shop-card:is([data-skin="eclipse"],[data-skin="aurore"],[data-skin="obsidienne"]){
+ border-top:2px solid color-mix(in srgb,var(--skin-accent) 70%,#1b243d);
+}
+.main-menu .atelier-progression{font:500 .72rem/1.35 system-ui;letter-spacing:normal;color:var(--skin-accent,#ced2ec);margin:.1rem auto 0}
+.atelier-progression[hidden]{display:none}
+
+.story-trial{margin:.5rem auto .65rem;display:flex;flex-wrap:wrap;justify-content:center;gap:.24rem;padding:.4rem;border:1px solid #8cc9df55;border-radius:.65rem;max-width:34rem}
+.story-trial[hidden]{display:none}
+.story-trial legend{padding:0 .4rem;color:#9be9e2;font:650 .7rem system-ui;letter-spacing:.03em}
+.story-trial button{padding:.35rem .55rem}
+
+.atelier-zoom{min-height:36px;margin:.3rem auto .05rem;padding:.3rem .85rem}
+.atelier-stage[data-close-up="true"] .atelier-canvas{background:radial-gradient(ellipse,#bbc9ff12,transparent 58%)}
+@media (max-height:500px){
+ .atelier-zoom{min-height:40px}
+ .fragments-display{font-size:.62rem}
+}
+
+.zone-masteries{order:-1}
+.shop-card[data-mastery-skin]{border-top:2px solid #bee6dc}
+.shop-card[data-skin="couronne_solaire"],.atelier-stage[data-skin="couronne_solaire"]{--skin-accent:#ffda77}
+.shop-card[data-skin="faille_du_vide"],.atelier-stage[data-skin="faille_du_vide"]{--skin-accent:#e7aaff}
+
+.stats-tabs[data-archive="true"]{grid-template-columns:repeat(4,minmax(0,1fr))}

@@ -1,3 +1,7 @@
+import { ZONE_MASTERIES } from "./gameplay/zoneMastery.js";
+import { skinDisplayBoost } from "./gameplay/classicHeadV2.js";
+import { createStoryDetour, renderStoryDetour, STORY_DETOUR } from "./gameplay/storyDetour.js";
+import { createStorySkinTrial } from "./gameplay/storySkinTrial.js";
 import { createGameplayAudio } from "./systems/gameplayAudio.js";
 import { createAstralImpulse } from "./gameplay/astralImpulse.js";
 import { createAstralImpulseCombat } from "./gameplay/astralImpulseCombat.js";
@@ -7,7 +11,7 @@ import { createImpulseDisplay } from "./ui/impulseDisplay.js";
 import { createImpulseInput } from "./systems/impulseInput.js";
 import { needsLandscape } from "./ui/mobileOrientation.js";
 import { createActionEvents, renderActionEvents } from "./gameplay/actionEvents.js";
-import { createSurvivalRun, hasSelfCollision, survivalSpeed } from "./gameplay/survival.js";
+import { CLASSIC_SURVIVAL_STATISTICS_KEY, STRICT_SURVIVAL_STATISTICS_KEY, hasLeftSurvivalArena, renderSurvivalBorder, createSurvivalRun, hasSelfCollision, survivalSpeed } from "./gameplay/survival.js";
 import { createWeeklyChallenges } from "./gameplay/weeklyChallenges.js";
 import { createStoryDisplay } from "./ui/storyDisplay.js";
 import { createCosmeticsStore } from "./gameplay/cosmetics.js";
@@ -38,9 +42,10 @@ import { createNyrMovement } from "./gameplay/nyrMovement.js";
 import { createNyrProgression } from "./gameplay/nyrProgression.js";
 import { createNyrScore } from "./gameplay/nyrScore.js";
 import { createNyrStability } from "./gameplay/nyrStability.js";
-import { createNyrZoneProgression, NYR_ZONES } from "./gameplay/nyrZoneProgression.js";
+import { createNyrZoneProgression, NYR_ZONES, NYR_ZONE_PROGRESSION_CONFIG } from "./gameplay/nyrZoneProgression.js";
 import { createMobileAsteroidSystem } from "./gameplay/mobileAsteroidSystem.js";
 import { renderMobileAsteroid } from "./gameplay/mobileAsteroidRenderer.js";
+import { createSecondaryDrifter, ESCORT_SAFE_GAP } from "./gameplay/secondaryDrifter.js";
 import { renderNyr } from "./gameplay/nyrRenderer.js";
 import { createNyrAbsorptionFeedback } from "./gameplay/nyrAbsorptionFeedback.js";
 import { createFragmentSystem } from "./gameplay/fragmentSystem.js";
@@ -58,7 +63,7 @@ function createPreproductionScreen() {
 
   const canvas = document.createElement("canvas");
   canvas.className = "display-surface";
-  canvas.setAttribute("aria-label", "Surface technique de NYR");
+  canvas.setAttribute("aria-label", "Arène de NYR");
 
   const label = document.createElement("div");
   label.className = "foundation-label";
@@ -72,11 +77,7 @@ function createPreproductionScreen() {
   slogan.className = "tagline";
   slogan.textContent = APP_CONFIG.slogan;
 
-  const status = document.createElement("p");
-  status.className = "project-status";
-  status.textContent = "Préproduction — socle technique";
-
-  label.append(title, slogan, status);
+  label.append(title, slogan);
   screen.append(canvas, label);
   return { screen, canvas };
 }
@@ -84,10 +85,12 @@ function createPreproductionScreen() {
 const app = document.querySelector("#app");
 const statisticsStore = createStatisticsStore();
 const storyStatisticsStore = createStatisticsStore(undefined, "nyrStoryStatisticsV1");
-const survivalStatisticsStore = createStatisticsStore(undefined, "nyrSurvivalStatisticsV1");
+const legacySurvivalStatisticsStore = createStatisticsStore(undefined, CLASSIC_SURVIVAL_STATISTICS_KEY);
+const survivalStatisticsStore = createStatisticsStore(undefined, STRICT_SURVIVAL_STATISTICS_KEY);
 const weeklyChallenges = createWeeklyChallenges();
 const cosmetics = createCosmeticsStore(weeklyChallenges);
-const skinSprites = createSkinSprites(() => cosmetics.snapshot().equipped.skin);
+const trialSkin = createStorySkinTrial(document.documentElement?.dataset?.storySkinTrial === "true",
+  () => cosmetics.snapshot().equipped.skin);
 const gameplayAudio = createGameplayAudio();
 document.addEventListener("pointerdown", () => { void gameplayAudio.unlock(); }, { passive: true });
 document.addEventListener("keydown", () => { void gameplayAudio.unlock(); });
@@ -103,18 +106,28 @@ onRuntimeStateChange(() => window.CJGameIntegration?.suspend());
 window.getGameState = () => ({ running: window.CJajlkAccount?.isIdentityReady?.() !== false && isRuntimeActive(), paused: !isRuntimeActive() });
 function startGame(mode = "infinite", menuPage = "home") {
   const astralImpulse = createAstralImpulse();
+  const skinSprites = createSkinSprites(() => trialSkin.resolve(mode));
+  const renderSkin = (context,state,poses,form,boost) => {
+    const ready=skinSprites(context,state,poses,form,boost);
+    if(mode==="story" && canvas.getAttribute){
+      const id=ready?trialSkin.resolve(mode):"classic";
+      if(canvas.getAttribute("data-rendered-skin")!==id)canvas.setAttribute("data-rendered-skin",id);
+    }
+    return ready;
+  };
   const { screen, canvas } = createPreproductionScreen();
   gameplayAudio.setActive(isRuntimeActive());
   const mainMenu = createMainMenu(selected => {
     if (!["story", "infinite", "survival"].includes(selected) || (selected !== "story" && !weeklyChallenges.storySnapshot().completed)) return;
     replaceSession(false, selected);
-  }, statisticsStore.snapshot, weeklyChallenges, cosmetics, menuPage, survivalStatisticsStore.snapshot, gameplayAudio);
+  }, statisticsStore.snapshot, weeklyChallenges, cosmetics, menuPage, survivalStatisticsStore.snapshot, gameplayAudio, storyStatisticsStore.snapshot, legacySurvivalStatisticsStore.snapshot);
   let narrativeStage = mode === "story" && getRuntimeState().phase !== "MENU" ? 0 : null;
   let pendingStoryRecord = null;
   let storySaveFailed = false;
   let chapterStart = { time: 0, score: 0 };
   let chapterCombo = 1;
   let completedChapter = 0;
+  const performedMasteries=new Set();
   if (narrativeStage !== null) suspendRuntime("story-narrative");
   const storyDisplay = createStoryDisplay(() => {
     const state = getRuntimeState();
@@ -125,9 +138,9 @@ function startGame(mode = "infinite", menuPage = "home") {
     resumeRuntime("story-narrative");
     gameLoop.resetClock();
     syncDisplayState();
-  });
+  }, mode === "story" ? trialSkin : null);
   function saveStoryRecord() {
-    storySaveFailed = !weeklyChallenges.recordStoryChapter(pendingStoryRecord.chapter, pendingStoryRecord.run);
+    storySaveFailed = !weeklyChallenges.recordStoryChapter(pendingStoryRecord.chapter, pendingStoryRecord.run, pendingStoryRecord.mastery);
     if (!storySaveFailed) pendingStoryRecord = null;
     return !storySaveFailed;
   }
@@ -135,7 +148,8 @@ function startGame(mode = "infinite", menuPage = "home") {
     if (mode !== "story" || chapter !== completedChapter + 1 || !isRuntimeActive()) return;
     completedChapter = chapter;
     const time = movement.snapshot().simulationTime, points = score.snapshot().points;
-    pendingStoryRecord = { chapter, run: { time: time - chapterStart.time, score: points - chapterStart.score,
+    const mastery=chapter===4?performedMasteries.has(4)&&stability.snapshot().stability>=75:performedMasteries.has(chapter);
+    pendingStoryRecord = { chapter, mastery, run: { time: time - chapterStart.time, score: points - chapterStart.score,
       stability: stability.snapshot().stability, combo: chapterCombo } };
     saveStoryRecord();
     chapterStart = { time, score: points }; chapterCombo = 1;
@@ -186,6 +200,7 @@ function startGame(mode = "infinite", menuPage = "home") {
     energy: astralImpulse, readHead: movement.snapshot,
     readState: () => ({ active: !disposed && isRuntimeActive(), transitioning: zoneBackgroundTransition.isCombatTransitioning() }),
     onNeutralized(amount, id) {
+      if(mode==='story'&&completedChapter===2&&/^(corruption|pocket):/.test(id))performedMasteries.add(3);
       scoreDisplay.update(score.awardNeutralizedDanger());
       impulsePresentation.confirmed(id);
     }
@@ -219,11 +234,30 @@ function startGame(mode = "infinite", menuPage = "home") {
   const survivalRun = mode === "survival" ? createSurvivalRun(() => ({ ...runStatistics.snapshot(), segmentCount: movement.snapshot().segmentCount }), weeklyChallenges) : null;
   const readRun = () => ({ ...runStatistics.snapshot(), ...survivalRun?.snapshot() });
   const observeWeekly = mode === "survival" ? () => survivalRun.observe() : weeklyChallenges.trackRun(runStatistics.snapshot);
+  let simulationClock = 0, lastDamageAt = -Infinity, lastEscortDamageAt = -Infinity;
   const stability = createNyrStability(undefined, (before, after) => {
+    lastDamageAt = simulationClock;
     runStatistics.damage(before, after);
     actionEvents.noteDamage();
   });
+  const storyDetour = createStoryDetour({
+    onReward(){
+      if(!isRuntimeActive())return;
+      if(mode==='story'&&completedChapter===0&&!storyDetour.snapshot().crossed)performedMasteries.add(1);
+      stability.applyPureFragment();gameplayAudio.play("pure");runStatistics.pure();
+      astralImpulse.grantBonusEnergy(STORY_DETOUR.charge);syncImpulseDisplay();
+    },
+    onContact(){
+      if(!isRuntimeActive())return;
+      stability.applyCorruptionContact();gameplayAudio.play("corruption");
+      if(stability.snapshot().stability===0)endGame();
+    }
+  });
   const actionEvents = createActionEvents({
+    initialDelay: zone=>mode==="story"&&zone===NYR_ZONES.ZONE_2?10:null,
+    onRainCleared(zone){
+      if(mode==="story"&&completedChapter===1&&zone===NYR_ZONES.ZONE_2&&isRuntimeActive())performedMasteries.add(2);
+    },
     onDamage(amount) {
       if (!isRuntimeActive()) return;
       if (amount === 25) stability.applyAsteroidContact();
@@ -237,6 +271,16 @@ function startGame(mode = "infinite", menuPage = "home") {
   });
   const mobileAsteroid = createMobileAsteroidSystem({
     onHeadContactStarted() {
+      if (simulationClock - lastEscortDamageAt < ESCORT_SAFE_GAP) return;
+      stability.applyAsteroidContact();
+      gameplayAudio.play("collision");
+      if (stability.snapshot().stability === 0) endGame();
+    }
+  });
+  const secondaryDrifter = createSecondaryDrifter({
+    onHeadContactStarted() {
+      if (!isRuntimeActive() || simulationClock - lastDamageAt < ESCORT_SAFE_GAP) return;
+      lastEscortDamageAt = simulationClock;
       stability.applyAsteroidContact();
       gameplayAudio.play("collision");
       if (stability.snapshot().stability === 0) endGame();
@@ -335,6 +379,12 @@ function startGame(mode = "infinite", menuPage = "home") {
   scoreDisplay.update(score.snapshot());
   const absorptionFeedback = createNyrAbsorptionFeedback();
   const fragmentSystem = createFragmentSystem({
+    variedCorruption: mode !== "survival",
+    getSpawnExclusions: () => {
+      if(mode!=="story")return [];
+      const detour=storyDetour.snapshot();
+      return detour.phase==="open"?[{...detour,radius:STORY_DETOUR.radius+27}]:[];
+    },
     getCurrentZone: () => zoneProgression.snapshot().currentZone,
     getVoidCorruptionInterval: () => voidDifficulty.snapshot().corruptionInterval,
     onCorruptionContact() {
@@ -345,7 +395,10 @@ function startGame(mode = "infinite", menuPage = "home") {
       return isRuntimeActive();
     },
     onPureAbsorbed() {
-      if (isRuntimeActive()) { gameplayAudio.play("pure"); stability.applyPureFragment(); runStatistics.pure(); }
+      if (isRuntimeActive()) {
+        if(mode==="story"&&completedChapter===3)performedMasteries.add(4);
+        gameplayAudio.play("pure");stability.applyPureFragment();runStatistics.pure();
+      }
     },
     onAbsorbed() {
       astralImpulse.absorbNormalFragment();
@@ -423,12 +476,25 @@ function startGame(mode = "infinite", menuPage = "home") {
     const menu = state.phase === "MENU";
     const narrative = narrativeStage !== null;
     syncImpulseDisplay();
-    storyDisplay.update(narrativeStage, state.suspensionReasons.includes("portrait-orientation"), weeklyChallenges.storySnapshot(), storySaveFailed);
+    storyDisplay.update(narrativeStage, state.suspensionReasons.includes("portrait-orientation"), weeklyChallenges.storySnapshot(), storySaveFailed,
+      narrative?weeklyChallenges.masterySnapshot():[]);
     mainMenu.update(menu, state.suspensionReasons.includes("portrait-orientation"));
     returnMenu.update(state);
     pauseDisplay.update(state);
     fullscreenControl.update(state);
-    fragmentsDisplay.textContent = `FRAGMENTS ${progression.snapshot().normalFragmentsAbsorbed}`;
+    if(mode==="story"){
+      const chapter=Math.min(3,completedChapter);
+      const objective=[zoneOneObjective,zoneTwoObjective,zoneThreeObjective,zoneFourObjective][chapter];
+      const target=[NYR_ZONE_PROGRESSION_CONFIG.zoneTwoThresholdFragments,ZONE_TWO_TARGET,ZONE_THREE_TARGET,ZONE_FOUR_TARGET][chapter];
+      const ready=[portal,exitPortal,zoneThreePortal,zoneFourPortal][chapter].snapshot().active;
+      const feat=ZONE_MASTERIES[chapter];
+      const label=completedChapter===4?"HISTOIRE TERMINÉE":`CH. ${chapter+1}/4 · ${ready?"REJOINS LE VORTEX":`FRAGMENTS ${Math.min(target,objective.snapshot().absorbed)}/${target}`}`;
+      if(fragmentsDisplay.textContent!==label)fragmentsDisplay.textContent=label;
+      fragmentsDisplay.title=feat.label;
+    }else{
+      const label=`FRAGMENTS ${progression.snapshot().normalFragmentsAbsorbed}`;
+      if(fragmentsDisplay.textContent!==label)fragmentsDisplay.textContent=label;
+    }
     fragmentsDisplay.hidden = menu || state.suspensionReasons.includes("portrait-orientation");
     if (state.gameOver || state.journeyComplete) combo.reset();
     if (state.gameOver || state.journeyComplete) { actionEvents.reset(); astralImpulse.reset(); impulsePresentation.cancel(); pointerInput?.reset(); }
@@ -466,7 +532,10 @@ function startGame(mode = "infinite", menuPage = "home") {
     if (isRuntimeActive() && movement.snapshot().trail.length) {
       const offset = movement.fitViewport(displaySize.cssWidth, displaySize.cssHeight);
       fragmentSystem.translate(offset);
+      storyDetour.translate(offset);
+      storyDetour.fit(displaySize.cssWidth,displaySize.cssHeight);
       mobileAsteroid.translate(offset);
+      secondaryDrifter.reset();
       portal.translate(offset);
       pocket.translate(offset);
       exitPortal.translate(offset);
@@ -554,6 +623,7 @@ function startGame(mode = "infinite", menuPage = "home") {
     update(deltaSeconds) {
       flushDisplaySync();
       if (!isRuntimeActive()) return;
+      simulationClock += deltaSeconds;
       impulseDisplay.advance(deltaSeconds);
       combo.update(deltaSeconds);
       zoneBackgroundTransition.update(deltaSeconds);
@@ -563,13 +633,22 @@ function startGame(mode = "infinite", menuPage = "home") {
       decorativeAsteroidsParallax.update(deltaSeconds);
       absorptionFeedback.update(deltaSeconds);
       const headBeforeMovement = movement.snapshot();
+      const strictSurvival=mode==="survival";
       movement.update(deltaSeconds, displaySize.cssWidth, displaySize.cssHeight,
-        mode === "survival" ? survivalSpeed(runStatistics.snapshot().cycles) :
+        strictSurvival ? survivalSpeed(runStatistics.snapshot().cycles) :
         zoneProgression.snapshot().currentZone === NYR_ZONES.ZONE_4
           ? voidDifficulty.snapshot().speed / NYR_PROTOTYPE_CONFIG.speedPixelsPerSecond
-          : zoneProgression.snapshot().currentZone === NYR_ZONES.ZONE_3 ? ZONE_THREE_SPEED_MULTIPLIER : 1);
+          : zoneProgression.snapshot().currentZone === NYR_ZONES.ZONE_3 ? ZONE_THREE_SPEED_MULTIPLIER : 1,
+        !strictSurvival);
       const headAfterMovement = movement.snapshot();
-      if (Math.hypot(headAfterMovement.x - headBeforeMovement.x, headAfterMovement.y - headBeforeMovement.y) > 40) { actionEvents.reset(); impulsePresentation.cancel(); pointerInput?.reset(); }
+      if(strictSurvival && hasLeftSurvivalArena(headAfterMovement,displaySize.cssWidth,displaySize.cssHeight)){
+        endGame("Sortie d’arène");return;
+      }
+      if (Math.hypot(headAfterMovement.x - headBeforeMovement.x, headAfterMovement.y - headBeforeMovement.y) > 40) {
+        actionEvents.reset(); secondaryDrifter.reset(); impulsePresentation.cancel(); pointerInput?.reset();
+        /* Recentering must not simulate contact with an item, danger or portal. */
+        return;
+      }
       if (mode !== "survival" && zoneProgression.snapshot().currentZone === NYR_ZONES.ZONE_4) {
         voidDifficulty.sync(movement.snapshot().simulationTime);
       }
@@ -606,6 +685,19 @@ function startGame(mode = "infinite", menuPage = "home") {
         displaySize.cssWidth, displaySize.cssHeight, movement.snapshot(), pocketObstacles(), voidDifficulty.snapshot().pocketCooldown, impulsePresentation);
       if (!isRuntimeActive()) return;
       const head = movement.snapshot();
+      if(mode==="story"){
+        const currentDetour=storyDetour.snapshot();
+        if(currentDetour.phase==="waiting" || currentDetour.phase==="open"){
+          const jumped=Math.hypot(head.x-headBeforeMovement.x,head.y-headBeforeMovement.y)>40;
+          if(!jumped)storyDetour.update({
+            count:progression.snapshot().normalFragmentsAbsorbed,
+            width:displaySize.cssWidth,height:displaySize.cssHeight,head,previous:headBeforeMovement,
+            occupied:currentDetour.phase==="waiting"?fragmentSystem.snapshot():[],
+            allowed:completedChapter===0&&!portal.snapshot().active
+          });
+        }
+      }
+      if (!isRuntimeActive()) return;
       actionEvents.update(deltaSeconds, {
         zone: zoneProgression.snapshot().currentZone, width: displaySize.cssWidth, height: displaySize.cssHeight,
         head, enabled: mode !== "survival", impulse: impulsePresentation,
@@ -613,6 +705,13 @@ function startGame(mode = "infinite", menuPage = "home") {
           const p = item.snapshot();
           return p.active && Math.hypot(head.x - p.x, head.y - p.y) < 100;
         })
+      });
+      if (!isRuntimeActive()) return;
+      secondaryDrifter.update(deltaSeconds, {
+        currentZone: zoneProgression.snapshot().currentZone, width:displaySize.cssWidth, height:displaySize.cssHeight,
+        head, primary:mobileAsteroid.snapshot(), enabled: mode !== "survival",
+        blocked:actionEvents.hasEvent() ||
+          [portal,exitPortal,zoneThreePortal,zoneFourPortal].some(item=>item.snapshot().active)
       });
     },
     render() {
@@ -653,20 +752,23 @@ function startGame(mode = "infinite", menuPage = "home") {
       if (zoneProgression.snapshot().currentZone !== NYR_ZONES.ZONE_1) {
         renderCorruptionPocket(displayManager.context, pocket.snapshot());
       }
-      renderZoneExitPortal(displayManager.context, portal.snapshot());
-      renderZoneExitPortal(displayManager.context, exitPortal.snapshot());
-      renderZoneExitPortal(displayManager.context, zoneThreePortal.snapshot());
-      renderZoneExitPortal(displayManager.context, zoneFourPortal.snapshot());
-      renderMobileAsteroid(displayManager.context, mobileAsteroid.snapshot());
+      if(mode==="survival")renderSurvivalBorder(displayManager.context,movement.snapshot(),displaySize.cssWidth,displaySize.cssHeight);
+      const visualTime = movement.snapshot().simulationTime, reduceEffects = Boolean(motionPreference?.matches);
+      [portal,exitPortal,zoneThreePortal,zoneFourPortal].forEach((item,index)=>
+        renderZoneExitPortal(displayManager.context,item.snapshot(),visualTime,index,reduceEffects));
+      if(mode==="story")renderStoryDetour(displayManager.context,storyDetour.snapshot(),visualTime,reduceEffects);
+      renderMobileAsteroid(displayManager.context, mobileAsteroid.snapshot(),undefined,visualTime,"drifter",reduceEffects);
+      renderMobileAsteroid(displayManager.context, secondaryDrifter.snapshot(),undefined,visualTime,"escort",reduceEffects);
       renderNormalFragments(displayManager.context, fragmentSystem.snapshot());
-      renderActionEvents(displayManager.context, actionEvents.snapshot(), displaySize.cssWidth, displaySize.cssHeight);
+      renderActionEvents(displayManager.context, actionEvents.snapshot(), displaySize.cssWidth, displaySize.cssHeight,visualTime,reduceEffects);
       renderAstralImpulse(displayManager.context, impulseCombat.snapshot(), Boolean(motionPreference?.matches));
       impulsePresentation.render(displayManager.context);
       renderNyr(
         displayManager.context,
         movement.snapshot(),
         progression.snapshot(),
-        absorptionFeedback.snapshot(), undefined, undefined, undefined, skinSprites
+        absorptionFeedback.snapshot(), undefined, undefined, undefined, renderSkin,
+        skinDisplayBoost(displaySize.cssWidth,displaySize.cssHeight)
       );
     }
   });

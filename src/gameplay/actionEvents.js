@@ -1,3 +1,4 @@
+import { drawAstralRock } from "./meteorArt.js";
 import { MOBILE_ASTEROID_CONFIG } from "./mobileAsteroidSystem.js";
 
 export const ACTION_EVENT_CONFIG = Object.freeze({
@@ -15,13 +16,13 @@ function sweptDistance(a, b) {
   return Math.hypot(a.x + dx * t, a.y + dy * t);
 }
 
-export function createActionEvents({ random = Math.random, onDamage = () => {}, onDodge = () => {} } = {}) {
+export function createActionEvents({ random = Math.random, onDamage = () => {}, onDodge = () => {}, onRainCleared=()=>{}, initialDelay=null } = {}) {
   let zone = null, event = null, remaining = 75, serial = 0, shield = 0, previousHead = null;
   let feedback = 0, surface = null;
   let generation = 0;
   function reset(nextZone = zone) {
     zone = nextZone; event = null; previousHead = null; shield = 0; feedback = 0;
-    remaining = ACTION_EVENT_CONFIG[zone]?.delay ?? 75; serial = 0; surface = null;
+    remaining = initialDelay?.(zone) ?? ACTION_EVENT_CONFIG[zone]?.delay ?? 75; serial = 0; surface = null;
   }
   function noteDamage() { shield = protection; }
   function damage(obstacle, amount) {
@@ -113,7 +114,11 @@ export function createActionEvents({ random = Math.random, onDamage = () => {}, 
           meteor.vy > 0 ? meteor.y > height + 45 : meteor.y < -45;
         if (outside) { meteor.done = true; award(meteor); }
       }
-      if (current.meteors.every(m => m.done)) event = null;
+      if (current.meteors.every(m => m.done)) {
+        const clear=current.meteors.every(m=>!m.contacted)&&current.meteors.some(m=>!m.neutralized);
+        event = null;
+        if(clear)onRainCleared(zone);
+      }
     } else {
       if (!current.rewarded && dt > 0 && oldElapsed < 3.5 && current.elapsed >= 2 && impulse?.intersects({
         id: current.id, category: "shockwave", kind: "ring", current, radius: current.maximum * (oldElapsed - 2) / 1.5,
@@ -144,10 +149,10 @@ export function createActionEvents({ random = Math.random, onDamage = () => {}, 
     return { zone, remaining, shield, feedback, event: event ?
       { ...event, ...(event.meteors ? { meteors: event.meteors.map(m => ({ ...m })) } : {}) } : null };
   }
-  return Object.freeze({ update, reset, noteDamage, snapshot });
+  return Object.freeze({ update, reset, noteDamage, snapshot, hasEvent:()=>event!==null });
 }
 
-export function renderActionEvents(ctx, state, width, height) {
+export function renderActionEvents(ctx, state, width, height, time = 0, reducedMotion = false) {
   const event = state.event;
   ctx.save();
   if (event?.kind === "rain") {
@@ -166,25 +171,27 @@ export function renderActionEvents(ctx, state, width, height) {
         ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(-7, -7); ctx.lineTo(-7, 7); ctx.closePath(); ctx.fill();
         ctx.restore();
       } else {
-        ctx.strokeStyle = "rgba(255, 166, 104, 0.45)"; ctx.lineWidth = 7;
-        ctx.beginPath(); ctx.moveTo(m.x - m.vx * 0.25, m.y - m.vy * 0.25); ctx.lineTo(m.x, m.y); ctx.stroke();
-        ctx.fillStyle = "#9c7190"; ctx.strokeStyle = "#ffd0a6"; ctx.lineWidth = 2;
-        ctx.beginPath();
-        for (let i = 0; i < 8; i++) {
-          const angle = i * Math.PI / 4, r = m.radius * (i % 2 ? 0.82 : 1);
-          const x = m.x + Math.cos(angle) * r, y = m.y + Math.sin(angle) * r;
-          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        }
-        ctx.closePath(); ctx.fill(); ctx.stroke();
+        drawAstralRock(ctx, m, time, "rain", reducedMotion);
       }
     }
   } else if (event) {
     const warning = event.phase === "warning";
-    ctx.strokeStyle = warning ? "#ffbf8d" : "#eeb9ff";
-    ctx.lineWidth = warning ? 3 : 10;
-    ctx.globalAlpha = event.phase === "dissipating" ? Math.max(0, (4 - event.elapsed) * 2) : 0.8;
-    if (warning) ctx.setLineDash([10, 7]);
-    ctx.beginPath(); ctx.arc(event.x, event.y, warning ? event.maximum : event.radius, 0, Math.PI * 2); ctx.stroke();
+    const r=warning?event.maximum:event.radius;
+    const opacity=event.phase==="dissipating"?Math.max(0,(4-event.elapsed)*2):.84;
+    ctx.globalAlpha=opacity;
+    if(warning){
+      ctx.strokeStyle="#ffbf8d";ctx.lineWidth=2.3;ctx.setLineDash([10,8]);
+      ctx.beginPath();ctx.arc(event.x,event.y,r,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+    }else{
+      ctx.strokeStyle="#ff8b9266";ctx.lineWidth=10;
+      ctx.beginPath();ctx.arc(event.x,event.y,r,0,Math.PI*2);ctx.stroke();
+      ctx.strokeStyle="#ffe0bf";ctx.lineWidth=2.25;ctx.stroke();
+      for(let i=0;i<12;i++){
+        const a=i*Math.PI/6, b=a+.17, d=3+(reducedMotion?0:Math.sin(time*7+i)*2);
+        ctx.strokeStyle=i%2?"#f69a95":"#ffc6aa";ctx.lineWidth=1.5;
+        ctx.beginPath();ctx.arc(event.x,event.y,r+d,a,b);ctx.stroke();
+      }
+    }
     ctx.setLineDash([]);
   }
   ctx.globalAlpha = 1;

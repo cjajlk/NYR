@@ -50,9 +50,9 @@ function verifyPersistence() {
   // The same wallet is spendable in the unchanged shop.
   const poor = new Map(); const store={getItem:k=>poor.get(k)??null,setItem:(k,v)=>poor.set(k,v)};
   const w=createWeeklyChallenges({getStorage:()=>store});
-  store.setItem(WEEKLY_KEY,JSON.stringify({version:1,balance:725}));
+  store.setItem(WEEKLY_KEY,JSON.stringify({version:1,balance:275}));
   w.recordStoryChapter(1,{time:100,score:100,stability:50,combo:1});
-  assert.equal(w.snapshot().balance,750);
+  assert.equal(w.snapshot().balance,300);
   assert.equal(createCosmeticsStore(w,()=>store).purchase("test"),true);
   assert.equal(w.snapshot().balance,0);
   assert.equal(w.storySnapshot().rewarded["1:time"],true);
@@ -101,7 +101,28 @@ export function verifyStoryRuntime({app,frame,snapshot,hz,setBounds}) {
   const infiniteTotals=p.readTotals();
   for(let chapter=1;chapter<=4;chapter++) {
     const count=[25,15,20,25][chapter-1];
-    for(let i=0;i<count;i++)p.fragmentSystem.update({...p.fragmentSystem.snapshot()[0],trail:[]},940,392);
+    for(let i=0;i<count;i++){
+      p.fragmentSystem.update({...p.fragmentSystem.snapshot()[0],trail:[]},940,392);
+      if(chapter===1&&i===11){
+        frame();frame();
+        const trial=p.storyDetour.snapshot();
+        assert.equal(trial.phase,"open","the real story update opens the optional detour");
+        assert.ok(!p.portal.snapshot().active);
+        const health=p.stability.snapshot().stability, beforePower=p.astralImpulse.snapshot().energy;
+        const beforeCount=p.progression.snapshot().normalFragmentsAbsorbed;
+        const beforeWallet=p.readWeekly().balance;
+        p.storyDetour.update({count:beforeCount,width:940,height:392,head:trial});
+        assert.equal(p.storyDetour.snapshot().phase,"collected");
+        assert.equal(p.astralImpulse.snapshot().energy,beforePower+3);
+        assert.equal(p.stability.snapshot().stability,health);
+        assert.equal(p.progression.snapshot().normalFragmentsAbsorbed,beforeCount);
+        assert.equal(p.readWeekly().balance,beforeWallet);
+      }
+    }
+    if(chapter===4){
+      const pure=p.fragmentSystem.snapshot().find(f=>f.kind==="pure");
+      assert.ok(pure);p.fragmentSystem.update({...pure,trail:[]},940,392);
+    }
     const portal=[p.portal,p.exitPortal,p.zoneThreePortal,p.zoneFourPortal][chapter-1];
     assert.equal(portal.snapshot().active,true);
     const before={score:p.score.snapshot(),stability:p.stability.snapshot(),movement:p.movement.snapshot(),progression:p.progression.snapshot()};
@@ -109,6 +130,7 @@ export function verifyStoryRuntime({app,frame,snapshot,hz,setBounds}) {
     assert.equal(isRuntimeActive(),false);assert.equal(p.storyDisplay.element.hidden,false);
     assert.deepEqual({score:p.score.snapshot(),stability:p.stability.snapshot(),movement:p.movement.snapshot(),progression:p.progression.snapshot()},before);
     assert.equal(p.readWeekly().balance,chapter*75);
+    if(chapter===1||chapter===4)assert.equal(p.readMastery()[chapter-1].completed,true);
     const frozen=snapshot(p);spin();assert.deepEqual(snapshot(p),frozen);
     assert.equal(p.zoneProgression.snapshot().currentZone,`zone-${Math.min(chapter+1,4)}`);
     if(chapter<4)continueStory();

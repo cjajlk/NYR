@@ -49,7 +49,7 @@ function verifyWallet() {
   assert.equal(reload.survivalSnapshot().filter(c=>c.completed).length,3);
   assert.deepEqual(reload.recordSurvival({activeTime:999,maxLength:120,cycles:10}),[]);
   assert.equal(reload.snapshot().balance,1000);
-  assert.deepEqual(reload.snapshot().ownedSkins,["test"]);
+  assert.deepEqual(reload.snapshot().ownedSkins,["test","faille_du_vide"]);
   assert.equal(reload.storySnapshot().completed,true);
 }
 export function verifySurvivalRuntime({app,frame,snapshot,hz}) {
@@ -87,8 +87,15 @@ export function verifySurvivalRuntime({app,frame,snapshot,hz}) {
   const paused=snapshot(p);for(let i=0;i<hz;i++)frame();assert.deepEqual(snapshot(p),paused);
   app.children.find(e=>e.className==="pause-overlay").children[1].emit("click");
   frame();assert.equal(getRuntimeState().gameOver,false);
-  // Five minutes of real active frames (technical edge recenter preserves elapsed time).
-  for(let i=0;i<hz*301;i++) { p.stability.applyPureFragment(); frame(); }
+  // Five minutes of real active frames, piloting a wide loop inside the strict arena.
+  const waypoints=[[850,85],[850,307],[90,307],[90,85]];
+  let waypoint=0;
+  for(let i=0;i<hz*301;i++) {
+    const m=p.movement.snapshot(),target=waypoints[waypoint];
+    if(Math.hypot(m.x-target[0],m.y-target[1])<36)waypoint=(waypoint+1)%waypoints.length;
+    p.movement.aimAt(...waypoints[waypoint]);p.stability.applyPureFragment();frame();
+    assert.equal(getRuntimeState().gameOver,false,"wide lap avoids both arena exit and earlier body");
+  }
   assert.equal(p.readWeekly().balance,250);
   assert.deepEqual(p.readWeekly().challenges,week);
   // Runtime receives a physical self-contact; summary and one finalization survive repeated frames.
@@ -101,10 +108,10 @@ export function verifySurvivalRuntime({app,frame,snapshot,hz}) {
   }
   assert.equal(died,true);assert.equal(p.stabilityDisplay.gameOverElement.children[1].textContent,"Autocollision");
   assert.deepEqual(p.readTotals(),initialTotals,"infinite records untouched");
-  const stats=JSON.parse(localStorage.getItem("nyrSurvivalStatisticsV1")).totals;
+  const stats=JSON.parse(localStorage.getItem("nyrSurvivalStrictStatisticsV1")).totals;
   assert.equal(stats.completedRuns,1);assert.equal(stats.bestCycles,6);assert.equal(stats.bestLength,120);
   assert.ok(stats.bestTime>=300);
-  for(let i=0;i<hz;i++)frame();assert.equal(JSON.parse(localStorage.getItem("nyrSurvivalStatisticsV1")).totals.completedRuns,1);
+  for(let i=0;i<hz;i++)frame();assert.equal(JSON.parse(localStorage.getItem("nyrSurvivalStrictStatisticsV1")).totals.completedRuns,1);
   p.stabilityDisplay.gameOverElement.children[3].emit("click");
   assert.equal(menu().children[0].textContent,"MODES");
   modes().children.find(e=>e.textContent==="SURVIE").emit("click");p=globalThis.probe;

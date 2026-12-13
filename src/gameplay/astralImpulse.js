@@ -9,7 +9,11 @@ export function createAstralImpulse() {
     return Object.freeze({ energy, capacity: ASTRAL_IMPULSE_CAPACITY, ready: isReady() });
   }
   function absorbNormalFragment() {
-    energy = Math.min(ASTRAL_IMPULSE_CAPACITY, energy + 1);
+    return grantBonusEnergy(1);
+  }
+  function grantBonusEnergy(amount) {
+    const gain=Number.isSafeInteger(amount) && amount>0 ? amount : 0;
+    energy = Math.min(ASTRAL_IMPULSE_CAPACITY, energy + gain);
     return snapshot();
   }
   function consume() {
@@ -19,5 +23,5 @@ export function createAstralImpulse() {
   }
   function reset() { energy = 0; return snapshot(); }
 
-  return Object.freeze({ absorbNormalFragment, isReady, consume, reset, snapshot });
+  return Object.freeze({ absorbNormalFragment, grantBonusEnergy, isReady, consume, reset, snapshot });
 }

@@ -51,22 +51,51 @@ export function createZoneExitPortal(onEnter, threshold = NYR_ZONE_PROGRESSION_C
   }
   return Object.freeze({ reset, unlock, update, translate, revalidate, snapshot: () => Object.freeze({ ...state }) });
 }
-export function renderZoneExitPortal(context, portal) {
-  if (!portal.active) return;
+const VORTEX_COLORS = [
+  ["#f3edff", "#a68cff", "#7971ff", "124,115,255"],
+  ["#e6fcff", "#77eaff", "#399df1", "83,207,255"],
+  ["#fff1fa", "#f4a6ee", "#b563ed", "206,105,244"],
+  ["#fff6de", "#f2c877", "#d46eaf", "238,160,169"]
+];
+
+export function renderZoneExitPortal(context, portal, time = 0, zoneIndex = 0, reducedMotion = false) {
+  if (!portal.active) return false;
+  const r = PORTAL_CONFIG.radius, [light, accent, mid, haze] = VORTEX_COLORS[zoneIndex] ?? VORTEX_COLORS[0];
+  const phase = reducedMotion ? 0 : (time % 24) * Math.PI / 3;
+  const tau = Math.PI * 2;
   context.save();
-  context.beginPath();
-  context.arc(portal.x, portal.y, PORTAL_CONFIG.radius, 0, Math.PI * 2);
-  context.fillStyle = "rgba(130, 100, 255, 0.12)";
-  context.fill();
-  context.strokeStyle = "#c6b8ff";
-  context.lineWidth = 3;
-  context.shadowColor = "#9272ff";
-  context.shadowBlur = 18;
-  context.stroke();
-  context.beginPath();
-  context.arc(portal.x, portal.y, PORTAL_CONFIG.radius + 6, 0, Math.PI * 2);
-  context.lineWidth = 1;
-  context.strokeStyle = "rgba(165, 225, 255, 0.65)";
-  context.stroke();
+  context.translate(portal.x, portal.y);
+  const halo = context.createRadialGradient(0, 0, 0, 0, 0, r * 1.52);
+  halo.addColorStop(0, "#050417"); halo.addColorStop(.31, "#0b0826");
+  halo.addColorStop(.64, `rgba(${haze},.30)`); halo.addColorStop(1, `rgba(${haze},0)`);
+  context.fillStyle = halo;
+  context.beginPath(); context.arc(0, 0, r * 1.52, 0, tau); context.fill();
+  context.lineCap = "round";
+  for (let arm = 0; arm < 3; arm++) {
+    const start = phase + arm * tau / 3;
+    for (let layer = 0; layer < 3; layer++) {
+      context.beginPath();
+      for (let i = 0; i <= 23; i++) {
+        const t = i / 23, a = start - t * 5.3, ri = 4 + r * .98 * t;
+        const x = Math.cos(a) * ri, y = Math.sin(a) * ri * .91;
+        if (i === 0) context.moveTo(x, y); else context.lineTo(x, y);
+      }
+      context.strokeStyle = [mid, accent, light][layer];
+      context.globalAlpha = [.26,.82,.72][layer]; context.lineWidth = [7,3.2,.95][layer];
+      context.stroke();
+    }
+  }
+  context.globalAlpha = 1;
+  context.beginPath(); context.arc(0, 0, 5.8, 0, tau);
+  context.fillStyle = "#080517"; context.fill();
+  context.strokeStyle = accent; context.lineWidth = 1.15; context.stroke();
+  for (let i = 0; i < (reducedMotion ? 4 : 9); i++) {
+    const t = ((i / 9 - phase * .055) % 1 + 1) % 1;
+    const a = i * 2.4 + phase * .72, ri = 13 + 28 * t;
+    context.globalAlpha = .29 + .61 * (1 - t);
+    context.fillStyle = i % 3 ? light : accent;
+    context.beginPath(); context.arc(Math.cos(a) * ri, Math.sin(a) * ri * .91, 1 + (1 - t) * 1.2, 0, tau); context.fill();
+  }
   context.restore();
+  return true;
 }
