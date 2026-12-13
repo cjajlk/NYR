@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { createGameplayAudio, GAMEPLAY_SOUNDS } from "../../src/systems/gameplayAudio.js";
+import { createGameplayAudio, GAMEPLAY_SOUNDS, AUDIO_PREFERENCES_KEY } from "../../src/systems/gameplayAudio.js";
 
 let instance, fetched = 0;
 class FakeContext {
@@ -14,7 +14,9 @@ class FakeContext {
   }
   async decodeAudioData(data) { return data; }
 }
-const audio = createGameplayAudio({ Context: FakeContext, fetchAudio: async url => {
+const preferences=new Map([[AUDIO_PREFERENCES_KEY, JSON.stringify({version:1,enabled:true,musicEnabled:false})]]);
+const makeStorage=()=>({getItem:k=>preferences.get(k),setItem:(k,v)=>preferences.set(k,v)});
+const audio = createGameplayAudio({ Context: FakeContext, getStorage:makeStorage, fetchAudio: async url => {
   fetched++;
   const wav = readFileSync(url);
   return { ok: true, arrayBuffer: async () => wav };

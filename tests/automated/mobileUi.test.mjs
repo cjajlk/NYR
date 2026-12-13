@@ -15,12 +15,12 @@ export function verifyMobileUiRuntime({ app, frame, hz, setBounds }) {
   assert.equal(audioPanel().hidden, true);
   menu().children[2].emit("click"); assert.equal(audioPanel().hidden, false);
   const sound = audioPanel().children[0];
-  sound.emit("click"); assert.equal(sound.textContent, "SON : OFF");
+  sound.emit("click"); assert.equal(sound.textContent, "EFFETS : OFF");
   assert.equal(JSON.parse(localStorage.getItem(AUDIO_PREFERENCES_KEY)).enabled, false);
   portrait(); assert.equal(orientation().hidden, false);
   assert.ok(app.children.filter(e => e !== orientation()).every(e => e.inert));
-  sound.emit("click"); assert.equal(sound.textContent, "SON : OFF", "portrait cannot activate background control");
-  landscape(); assert.equal(audioPanel().hidden, false); assert.equal(sound.textContent, "SON : OFF");
+  sound.emit("click"); assert.equal(sound.textContent, "EFFETS : OFF", "portrait cannot activate background control");
+  landscape(); assert.equal(audioPanel().hidden, false); assert.equal(sound.textContent, "EFFETS : OFF");
   menu().children[5].emit("click");
   const shop = menu().children.find(e => e.className?.includes("menu-shop"));
   shop.emit("click"); assert.equal(audioPanel().hidden, true);

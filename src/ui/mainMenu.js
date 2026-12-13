@@ -90,8 +90,15 @@ export function createMainMenu(onPlay, readTotals = () => ({}), weekly = null, c
     refresh();
   });
   sound.className += " audio-options-toggle";
-  const audioHelp=document.createElement("p");audioHelp.className="atelier-section-note";audioHelp.textContent="Le choix du son est mémorisé sur cet appareil. Le bouton Plein écran reste accessible depuis le menu.";
-  audioOptions.append(sound,audioHelp);
+  const music=command("",()=>{
+    if(page!=="options"||!audio?.setMusicEnabled)return;
+    audio.setMusicEnabled(!audio.isMusicEnabled());
+    void audio.unlock();refresh();
+  });
+  music.className+=" audio-options-toggle music-options-toggle";
+  const audioHelp=document.createElement("p");audioHelp.className="atelier-section-note";
+  audioHelp.textContent="La musique et les effets se règlent séparément. Ces choix sont gardés sur cet appareil.";
+  audioOptions.append(sound,music,audioHelp);
   element.append(audioOptions);
   function navigate(next) {
     page = next;
@@ -102,9 +109,15 @@ export function createMainMenu(onPlay, readTotals = () => ({}), weekly = null, c
     audioOptions.hidden = !audio || page !== "options";
     sound.hidden = !audio || page !== "options";
     sound.disabled = !available;
-    sound.textContent = audio?.isEnabled() ? "SON : ON" : "SON : OFF";
+    sound.textContent = audio?.isEnabled() ? "EFFETS : ON" : "EFFETS : OFF";
     sound.setAttribute("aria-pressed", String(Boolean(audio?.isEnabled())));
     sound.setAttribute("aria-label", audio?.isEnabled() ? "Couper les effets sonores" : "Activer les effets sonores");
+    music.hidden=!audio?.setMusicEnabled||page!=="options";
+    music.disabled=!available;
+    const musicOn=Boolean(audio?.isMusicEnabled?.());
+    music.textContent=musicOn?"MUSIQUE : ON":"MUSIQUE : OFF";
+    music.setAttribute("aria-pressed",String(musicOn));
+    music.setAttribute("aria-label",musicOn?"Couper la musique":"Activer la musique");
     element.setAttribute("data-page", page);
     title.textContent = page === "home" ? "NYR" : page === "options" ? "OPTIONS" : page === "statistics" ? "STATISTIQUES" : page === "challenges" ? "DÉFIS" : page === "shop" ? "BOUTIQUE" : "À PROPOS";
     if (page === "modes") title.textContent = "MODES";

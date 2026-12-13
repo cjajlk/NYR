@@ -404,7 +404,9 @@ function startGame(mode = "infinite", menuPage = "home") {
       astralImpulse.absorbNormalFragment();
       gameplayAudio.play("fragment");
       movement.addSegments(1);
+      const lastForm=progression.snapshot().currentForm;
       const progressionState = progression.recordNormalFragmentAbsorption();
+      if(progressionState.currentForm!==lastForm)gameplayAudio.play(`transform_${progressionState.currentForm}`);
       const zoneState = zoneProgression.sync(progressionState);
       mobileAsteroid.syncZone(
         zoneState,
